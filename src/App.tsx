@@ -59,7 +59,8 @@ import {
   ProposeSessionModal,
   SafetyModal,
 } from './components/Modals'
-import { QuickSearchModal } from './components/QuickSearchModal'
+import { InlineSearchBox } from './components/InlineSearchBox'
+import { NotificationsPopover } from './components/NotificationsPopover'
 import { SiswamailModal } from './components/SiswamailModal'
 import { TelemetryBar } from './components/TelemetryBar'
 
@@ -158,7 +159,7 @@ export default function App() {
   const [pairModalBuddy, setPairModalBuddy] = useState<BuddyCandidate | null>(null)
   const [showCompareModal, setShowCompareModal] = useState(false)
   const [showCreateCircle, setShowCreateCircle] = useState(false)
-  const [showQuickSearch, setShowQuickSearch] = useState(false)
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup' | null>(null)
   const [proposeDraft, setProposeDraft] = useState<{
     title: string
@@ -175,7 +176,9 @@ export default function App() {
   const [utLogs, setUtLogs] = useState<TelemetryEntry[]>([])
 
   const notifRef = useRef<HTMLDivElement>(null)
+  const mobileNotifRef = useRef<HTMLDivElement>(null)
   const profileMenuRef = useRef<HTMLDivElement>(null)
+  const desktopSearchRef = useRef<HTMLInputElement>(null)
   const navItemRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const progressBarRef = useRef<HTMLDivElement>(null)
   const toastTimerRef = useRef<number | null>(null)
@@ -251,8 +254,12 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        setShowQuickSearch((prev) => !prev)
-        recordStep('QuickSearch(Cmd+K)')
+        if (desktopSearchRef.current) {
+          desktopSearchRef.current.focus()
+        } else {
+          setMobileSearchOpen((prev) => !prev)
+        }
+        recordStep('InlineSearch(Cmd+K)')
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -262,7 +269,9 @@ export default function App() {
   useEffect(() => {
     if (!notifOpen && !profileMenuOpen) return
     const onClick = (e: MouseEvent) => {
-      if (notifOpen && notifRef.current && !notifRef.current.contains(e.target as Node)) {
+      const inDesktopNotif = notifRef.current?.contains(e.target as Node)
+      const inMobileNotif = mobileNotifRef.current?.contains(e.target as Node)
+      if (notifOpen && !inDesktopNotif && !inMobileNotif) {
         setNotifOpen(false)
       }
       if (
@@ -832,11 +841,11 @@ export default function App() {
         Skip to main content
       </a>
 
-      {/* DESKTOP ADJUSTABLE & COLLAPSIBLE LEFT SIDEBAR */}
+      {/* DESKTOP ADJUSTABLE & COLLAPSIBLE LEFT SIDEBAR (Warm Studio Editorial) */}
       <aside
         aria-label="Primary sidebar navigation"
         style={{ width: `${effectiveSidebarWidth}px` }}
-        className={`fixed inset-y-0 left-0 z-30 hidden flex-col justify-between border-r border-stone-200/80 bg-[#FFFDF9] py-5 shadow-[8px_0_28px_-22px_rgba(92,45,18,0.16)] lg:flex ${
+        className={`fixed inset-y-0 left-0 z-30 hidden flex-col justify-between border-r border-stone-200/90 bg-gradient-to-b from-[#FFF8F1] via-[#FCF8F3] to-[#FAF4EC] py-5 shadow-[10px_0_32px_-24px_rgba(92,45,18,0.18)] lg:flex ${
           sidebarCollapsed ? 'px-3' : 'px-4'
         } ${isResizingSidebar ? '' : 'transition-[width,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'}`}
       >
@@ -864,7 +873,9 @@ export default function App() {
                       FSKTM
                     </span>
                   </div>
-                  <p className="truncate text-[12px] text-[#78716C]">UM Student Pairing</p>
+                  <p className="truncate text-[11.5px] font-medium text-[#78716C]">
+                    UM Student Pairing
+                  </p>
                 </div>
               )}
             </button>
@@ -874,7 +885,7 @@ export default function App() {
               onClick={() => setSidebarCollapsed((c) => !c)}
               aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar (compact rail)'}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200/90 bg-white/90 text-[#78716C] transition-colors hover:border-orange-300 hover:text-[#E85D3F]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200/90 bg-white text-[#78716C] shadow-2xs transition-colors hover:border-orange-300 hover:text-[#E85D3F]"
             >
               {sidebarCollapsed ? (
                 <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -884,88 +895,101 @@ export default function App() {
             </button>
           </div>
 
-          {/* Hover-Gliding Magnetic Sidebar Navigation */}
-          <nav
-            aria-label="Main navigation"
-            onMouseLeave={() => setHoveredNavId(null)}
-            className="relative space-y-1.5"
-          >
-            {/* Gliding Magnetic Pill Highlight — follows mouse hover, snaps back to active until click */}
-            {navPill.ready && (
-              <div
-                aria-hidden="true"
-                style={{
-                  transform: `translateY(${navPill.top}px)`,
-                  height: `${navPill.height}px`,
-                }}
-                className={`bm-glide-pill pointer-events-none absolute right-0 left-0 z-0 rounded-xl ${
-                  hoveredNavId && hoveredNavId !== activeTab
-                    ? 'bg-gradient-to-r from-[#E85D3F]/16 via-[#FB923C]/14 to-[#F43F5E]/10 shadow-[inset_0_0_0_1px_rgba(232,93,63,0.22)]'
-                    : 'bg-gradient-to-r from-[#E85D3F]/18 to-[#F43F5E]/10 shadow-[inset_0_0_0_1px_rgba(232,93,63,0.28)]'
-                }`}
-              >
-                {!sidebarCollapsed && (
-                  <span className="absolute top-2 bottom-2 left-0 w-[3.5px] rounded-r-full bg-gradient-to-b from-[#E85D3F] to-[#E11D48]" />
-                )}
+          <div className="space-y-2">
+            {!sidebarCollapsed && (
+              <div className="px-3 text-[10.5px] font-extrabold tracking-widest text-[#A8A29E] uppercase">
+                Campus Workspace
               </div>
             )}
 
-            {navItems.map((item) => {
-              const Icon = item.icon
-              const active = activeTab === item.id
-              const isHighlighted = (hoveredNavId ?? activeTab) === item.id
-              return (
-                <button
-                  key={item.id}
-                  ref={(node) => {
-                    navItemRefs.current[item.id] = node
+            {/* Hover-Gliding Magnetic Sidebar Navigation */}
+            <nav
+              aria-label="Main navigation"
+              onMouseLeave={() => setHoveredNavId(null)}
+              className="relative space-y-1.5"
+            >
+              {/* Gliding Magnetic Pill Highlight — follows mouse hover, snaps back to active until click */}
+              {navPill.ready && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    transform: `translateY(${navPill.top}px)`,
+                    height: `${navPill.height}px`,
                   }}
-                  type="button"
-                  aria-current={active ? 'page' : undefined}
-                  title={sidebarCollapsed ? item.label : undefined}
-                  onMouseEnter={() => setHoveredNavId(item.id)}
-                  onFocus={() => setHoveredNavId(item.id)}
-                  onBlur={() => setHoveredNavId(null)}
-                  onClick={() => {
-                    setHoveredNavId(null)
-                    handleNavigateTab(item.id, 'Sidebar')
-                  }}
-                  className={`group relative z-10 flex w-full items-center rounded-xl transition-colors duration-200 ${
-                    sidebarCollapsed
-                      ? 'justify-center px-2 py-2.5'
-                      : 'justify-between gap-3 px-3.5 py-2.5'
-                  } text-[14px] ${
-                    active
-                      ? 'font-bold text-[#C2410C]'
-                      : isHighlighted
-                        ? 'font-semibold text-[#9A3412]'
-                        : 'font-semibold text-[#57534E]'
+                  className={`bm-glide-pill pointer-events-none absolute right-0 left-0 z-0 rounded-2xl ${
+                    hoveredNavId && hoveredNavId !== activeTab
+                      ? 'bg-white/90 shadow-[0_6px_16px_-10px_rgba(232,93,63,0.28),inset_0_0_0_1px_rgba(232,93,63,0.24)]'
+                      : 'bg-white shadow-[0_8px_20px_-12px_rgba(232,93,63,0.34),inset_0_0_0_1px_rgba(232,93,63,0.32)]'
                   }`}
                 >
-                  <span className="flex min-w-0 items-center gap-3">
-                    <Icon
-                      className={`h-[18px] w-[18px] shrink-0 transition-transform duration-200 ${
-                        isHighlighted ? 'scale-108 text-[#E85D3F]' : 'text-[#78716C]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-                  </span>
-                  {item.badge !== undefined && item.badge > 0 && (
-                    <span
-                      className={`${
-                        sidebarCollapsed
-                          ? 'absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#E11D48]'
-                          : 'shrink-0 rounded-full bg-gradient-to-r from-[#E85D3F] to-[#E11D48] px-2 py-0.5 text-[11px] font-bold tabular-nums text-white'
-                      }`}
-                    >
-                      {sidebarCollapsed ? '' : item.badge}
-                    </span>
+                  {!sidebarCollapsed && (
+                    <span className="absolute top-2.5 bottom-2.5 left-0 w-[3.5px] rounded-r-full bg-gradient-to-b from-[#E85D3F] to-[#E11D48]" />
                   )}
-                </button>
-              )
-            })}
-          </nav>
+                </div>
+              )}
+
+              {navItems.map((item) => {
+                const Icon = item.icon
+                const active = activeTab === item.id
+                const isHighlighted = (hoveredNavId ?? activeTab) === item.id
+                return (
+                  <button
+                    key={item.id}
+                    ref={(node) => {
+                      navItemRefs.current[item.id] = node
+                    }}
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    title={sidebarCollapsed ? item.label : undefined}
+                    onMouseEnter={() => setHoveredNavId(item.id)}
+                    onFocus={() => setHoveredNavId(item.id)}
+                    onBlur={() => setHoveredNavId(null)}
+                    onClick={() => {
+                      setHoveredNavId(null)
+                      handleNavigateTab(item.id, 'Sidebar')
+                    }}
+                    className={`group relative z-10 flex w-full items-center rounded-2xl transition-colors duration-200 ${
+                      sidebarCollapsed
+                        ? 'justify-center px-2 py-2.5'
+                        : 'justify-between gap-3 px-3 py-2.5'
+                    } text-[13.5px] ${
+                      active
+                        ? 'font-extrabold text-[#1C1917]'
+                        : isHighlighted
+                          ? 'font-bold text-[#9A3412]'
+                          : 'font-semibold text-[#57534E]'
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${
+                          active
+                            ? 'bg-gradient-to-br from-[#E85D3F] to-[#E11D48] text-white shadow-xs'
+                            : isHighlighted
+                              ? 'bg-orange-100 text-[#E85D3F]'
+                              : 'bg-stone-200/55 text-[#78716C]'
+                        }`}
+                      >
+                        <Icon className="h-[15px] w-[15px]" aria-hidden="true" />
+                      </span>
+                      {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                    </span>
+                    {item.badge !== undefined && item.badge > 0 && (
+                      <span
+                        className={`${
+                          sidebarCollapsed
+                            ? 'absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#E11D48]'
+                            : 'shrink-0 rounded-full bg-gradient-to-r from-[#E85D3F] to-[#E11D48] px-2 py-0.5 text-[11px] font-bold tabular-nums text-white'
+                        }`}
+                      >
+                        {sidebarCollapsed ? '' : item.badge}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </nav>
+          </div>
         </div>
 
         {/* Sidebar Bottom: Profile Readiness + Verified Student Card */}
@@ -1047,72 +1071,142 @@ export default function App() {
       </aside>
 
       {/* PORTRAIT PHONE & TABLET TOP BAR (< lg) */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/85 bg-[#FFFBF7]/88 px-4 py-3 shadow-[0_6px_22px_-16px_rgba(92,45,18,0.16)] backdrop-blur-xl lg:hidden">
-        <button
-          type="button"
-          onClick={() => handleNavigateTab('discover', 'MobileBrand')}
-          className="flex items-center gap-2.5"
-        >
-          <BuddyMatchMark />
-          <div className="text-left leading-tight">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[17px] font-extrabold tracking-tight text-[#1C1917]">
-                BuddyMatch
-              </span>
-              <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-[#C2410C]">
-                FSKTM
-              </span>
+      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#FFFDF9]/95 px-4 py-3 shadow-[0_6px_22px_-16px_rgba(92,45,18,0.16)] backdrop-blur-xs lg:hidden">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => handleNavigateTab('discover', 'MobileBrand')}
+            className="flex items-center gap-2.5"
+          >
+            <BuddyMatchMark />
+            <div className="text-left leading-tight">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[17px] font-extrabold tracking-tight text-[#1C1917]">
+                  BuddyMatch
+                </span>
+                <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-[#C2410C]">
+                  FSKTM
+                </span>
+              </div>
+              <span className="text-[11px] font-medium text-[#78716C]">UM Buddy Pairing</span>
             </div>
-            <span className="text-[11px] font-medium text-[#78716C]">UM Buddy Pairing</span>
-          </div>
-        </button>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowQuickSearch(true)}
-            aria-label="Open quick search"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200/90 bg-white text-[#57534E] shadow-xs"
-          >
-            <Search className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          <button
-            type="button"
-            aria-label={`Notifications (${unreadNotifs} unread)`}
-            onClick={() => handleNavigateTab('messages', 'MobileNotif')}
-            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-stone-200/90 bg-white text-[#57534E] shadow-xs"
-          >
-            <Bell className="h-4 w-4" aria-hidden="true" />
-            {unreadNotifs > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#E11D48] text-[10px] font-bold text-white">
-                {unreadNotifs}
-              </span>
-            )}
-          </button>
-
-          {isLoggedIn ? (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              aria-label="Open student profile"
               onClick={() => {
-                setScheduleSubTab('profile')
-                handleNavigateTab('schedule', 'MobileProfile')
+                setMobileSearchOpen((v) => !v)
+                setNotifOpen(false)
               }}
-              className="rounded-full"
+              aria-label="Toggle search"
+              aria-expanded={mobileSearchOpen}
+              className={`flex h-9 w-9 items-center justify-center rounded-full border shadow-2xs transition-colors ${
+                mobileSearchOpen
+                  ? 'border-[#E85D3F] bg-orange-50 text-[#E85D3F]'
+                  : 'border-stone-200/90 bg-white text-[#57534E]'
+              }`}
             >
-              <UserAvatarBadge user={user} sizeClass="h-9 w-9 text-[12px]" roundedClass="rounded-full" />
+              {mobileSearchOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Search className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setAuthModalMode('login')}
-              className="bm-btn-primary rounded-full px-3.5 py-1.5 text-[12.5px] font-bold text-white"
-            >
-              Log in
-            </button>
-          )}
+
+            <div ref={mobileNotifRef} className="relative">
+              <button
+                type="button"
+                aria-label={`Notifications (${unreadNotifs} unread)`}
+                aria-expanded={notifOpen}
+                onClick={() => {
+                  setNotifOpen((v) => !v)
+                  setMobileSearchOpen(false)
+                }}
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-stone-200/90 bg-white text-[#57534E] shadow-2xs"
+              >
+                <Bell className="h-4 w-4" aria-hidden="true" />
+                {unreadNotifs > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#E11D48] text-[10px] font-bold text-white">
+                    {unreadNotifs}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <NotificationsPopover
+                  notifications={notifications}
+                  onMarkAllRead={() =>
+                    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+                  }
+                  onSelectNotification={handleOpenNotification}
+                  onViewAllMessages={() => {
+                    setNotifOpen(false)
+                    handleNavigateTab('messages', 'NotifFooter')
+                  }}
+                />
+              )}
+            </div>
+
+            {isLoggedIn ? (
+              <button
+                type="button"
+                aria-label="Open student profile"
+                onClick={() => {
+                  setScheduleSubTab('profile')
+                  handleNavigateTab('schedule', 'MobileProfile')
+                }}
+                className="rounded-full"
+              >
+                <UserAvatarBadge user={user} sizeClass="h-9 w-9 text-[12px]" roundedClass="rounded-full" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthModalMode('login')}
+                className="bm-btn-primary rounded-full px-3.5 py-1.5 text-[12.5px] font-bold text-white"
+              >
+                Log in
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Inline Expandable Search Bar on Portrait Phone */}
+        {mobileSearchOpen && (
+          <div className="bm-animate-enter mt-3">
+            <InlineSearchBox
+              buddies={visibleBuddies}
+              circles={circles}
+              activities={INITIAL_ACTIVITIES}
+              onNavigateTab={(t) => {
+                setMobileSearchOpen(false)
+                handleNavigateTab(t, 'InlineSearch')
+              }}
+              onOpenPairBuddy={(b) => {
+                setMobileSearchOpen(false)
+                setPairModalBuddy(b)
+                recordStep(`InlineSearchPair:${b.name}`)
+              }}
+              onJumpSchedule={(buddyId) => {
+                setMobileSearchOpen(false)
+                setSelectedScheduleBuddyId(buddyId)
+                setScheduleSubTab('overlap')
+                handleNavigateTab('schedule', 'InlineSearchSlot')
+              }}
+              onProposeActivity={(act) => {
+                setMobileSearchOpen(false)
+                setProposeDraft({
+                  title: act.title,
+                  dateLabel: `${act.dateLabel} · ${act.timeLabel}`,
+                  venue: act.venue,
+                  modality: act.modality,
+                  defaultThreadId: threads[0]?.id,
+                })
+              }}
+            />
+          </div>
+        )}
       </header>
 
       {/* PORTRAIT PHONE FLOATING FROSTED BOTTOM TAB BAR (< lg) */}
@@ -1187,201 +1281,185 @@ export default function App() {
             </div>
 
             <div className="flex items-center justify-between gap-4">
-              {/* Pill Search Bar */}
-              <button
-                type="button"
-                onClick={() => {
-                  setShowQuickSearch(true)
-                  recordStep('QuickSearch(Button)')
+              {/* Inline Live Type-Ahead Search Bar (Click for recommendations, type to filter!) */}
+              <InlineSearchBox
+                inputRef={desktopSearchRef}
+                buddies={visibleBuddies}
+                circles={circles}
+                activities={INITIAL_ACTIVITIES}
+                onNavigateTab={(t) => handleNavigateTab(t, 'InlineSearch')}
+                onOpenPairBuddy={(b) => {
+                  setPairModalBuddy(b)
+                  recordStep(`InlineSearchPair:${b.name}`)
                 }}
-                className="flex w-full max-w-md items-center justify-between gap-3 rounded-full border border-stone-200/90 bg-white/95 px-4 py-2 text-[14px] text-[#78716C] shadow-xs transition-all hover:border-orange-300 hover:text-[#1C1917]"
-              >
-                <span className="inline-flex items-center gap-2.5 truncate">
-                  <Search className="h-4 w-4 shrink-0 text-[#E85D3F]" aria-hidden="true" />
-                  <span className="truncate">Search peers, WIA2010 circles, free slots...</span>
-                </span>
-                <kbd className="shrink-0 rounded-full border border-stone-200 bg-orange-50/70 px-2 py-0.5 text-[11.5px] font-semibold text-[#78716C]">
-                  ⌘K
-                </kbd>
-              </button>
+                onJumpSchedule={(buddyId) => {
+                  setSelectedScheduleBuddyId(buddyId)
+                  setScheduleSubTab('overlap')
+                  handleNavigateTab('schedule', 'InlineSearchSlot')
+                }}
+                onProposeActivity={(act) => {
+                  setProposeDraft({
+                    title: act.title,
+                    dateLabel: `${act.dateLabel} · ${act.timeLabel}`,
+                    venue: act.venue,
+                    modality: act.modality,
+                    defaultThreadId: threads[0]?.id,
+                  })
+                }}
+              />
 
-              {/* Right Controls: Bell + Reset + Profile Menu (or Log in/Sign up if signed out) */}
-              <div className="flex shrink-0 items-center gap-2.5">
-                {/* Notifications Bell */}
-                <div ref={notifRef} className="relative">
-                  <button
-                    type="button"
-                    aria-label={`Notifications (${unreadNotifs} unread)`}
-                    aria-expanded={notifOpen}
-                    onClick={() => {
-                      setNotifOpen((v) => !v)
-                      setProfileMenuOpen(false)
-                    }}
-                    className="relative flex h-9 w-9 items-center justify-center rounded-full border border-stone-200/90 bg-white text-[#57534E] shadow-xs transition-colors hover:border-orange-300 hover:text-[#E85D3F]"
-                  >
-                    <Bell className="h-[17px] w-[17px]" aria-hidden="true" />
-                    {unreadNotifs > 0 && (
-                      <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#E11D48] text-[10px] font-bold text-white">
-                        {unreadNotifs}
-                      </span>
-                    )}
-                  </button>
-
-                  {notifOpen && (
-                    <div className="bm-animate-enter absolute right-0 mt-2.5 w-96 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl">
-                      <div className="flex items-center justify-between border-b border-stone-100 px-5 py-3">
-                        <span className="text-[14px] font-bold text-[#1C1917]">Notifications</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
-                          }
-                          className="text-[12.5px] font-semibold text-[#E85D3F] hover:underline"
-                        >
-                          Mark all read
-                        </button>
-                      </div>
-                      <div className="divide-y divide-stone-100">
-                        {notifications.map((n) => (
-                          <button
-                            key={n.id}
-                            type="button"
-                            onClick={() => handleOpenNotification(n)}
-                            className={`block w-full px-5 py-3 text-left transition-colors hover:bg-orange-50/40 ${
-                              n.read ? 'bg-white' : 'bg-orange-50/60'
-                            }`}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <span className="text-[14px] font-bold text-[#1C1917]">
-                                {n.title}
-                              </span>
-                              {!n.read && (
-                                <span
-                                  className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#E85D3F]"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </div>
-                            <p className="mt-0.5 text-[13px] text-[#57534E]">{n.detail}</p>
-                            <span className="mt-1 block text-[11.5px] text-[#A8A29E]">
-                              {n.timestamp}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
+              {/* Balanced Right Cluster: Reset | [Bell + Profile neatly paired side-by-side] */}
+              <div className="flex shrink-0 items-center gap-3">
                 <button
                   type="button"
                   onClick={handleResetDemo}
                   title="Reset prototype state for next usability test participant"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-stone-200/90 bg-white px-3.5 text-[13px] font-semibold text-[#57534E] shadow-xs transition-colors hover:border-stone-400 hover:text-[#1C1917]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-stone-200/90 bg-white px-3 text-[12.5px] font-semibold text-[#57534E] shadow-2xs transition-colors hover:border-stone-400 hover:text-[#1C1917]"
                 >
                   <RotateCcw className="h-3.5 w-3.5 text-[#78716C]" aria-hidden="true" />
                   Reset Demo
                 </button>
 
-                <span className="mx-0.5 h-5 w-px bg-stone-200/90" aria-hidden="true" />
+                <span className="h-5 w-px bg-stone-300/75" aria-hidden="true" />
 
-                {isLoggedIn ? (
-                  <div ref={profileMenuRef} className="relative">
+                <div className="flex items-center gap-2.5">
+                  {/* Notifications Bell — Right Next to Profile */}
+                  <div ref={notifRef} className="relative">
                     <button
                       type="button"
-                      aria-expanded={profileMenuOpen}
-                      aria-label="Open student profile menu"
+                      aria-label={`Notifications (${unreadNotifs} unread)`}
+                      aria-expanded={notifOpen}
                       onClick={() => {
-                        setProfileMenuOpen((v) => !v)
-                        setNotifOpen(false)
+                        setNotifOpen((v) => !v)
+                        setProfileMenuOpen(false)
                       }}
-                      className="inline-flex h-9 items-center gap-2 rounded-full border border-stone-200/90 bg-white pr-3 pl-1.5 text-[13px] font-bold text-[#1C1917] shadow-xs transition-all hover:border-orange-300"
+                      className={`relative flex h-9 w-9 items-center justify-center rounded-full border bg-white shadow-2xs transition-colors ${
+                        notifOpen
+                          ? 'border-[#E85D3F] bg-orange-50 text-[#E85D3F]'
+                          : 'border-stone-200/90 text-[#57534E] hover:border-orange-300 hover:text-[#E85D3F]'
+                      }`}
                     >
-                      <UserAvatarBadge user={user} sizeClass="h-6 w-6 text-[11px]" roundedClass="rounded-full" />
-                      <span className="whitespace-nowrap">{user.name}</span>
-                      <ChevronDown className="h-3.5 w-3.5 text-[#78716C]" aria-hidden="true" />
+                      <Bell className="h-[17px] w-[17px]" aria-hidden="true" />
+                      {unreadNotifs > 0 && (
+                        <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#E11D48] text-[10px] font-bold text-white">
+                          {unreadNotifs}
+                        </span>
+                      )}
                     </button>
 
-                    {profileMenuOpen && (
-                      <div className="bm-animate-enter absolute right-0 mt-2.5 w-64 overflow-hidden rounded-2xl border border-stone-200 bg-white p-1.5 shadow-2xl">
-                        <div className="border-b border-stone-100 px-3.5 py-2.5">
-                          <div className="flex items-center gap-1.5 text-[13.5px] font-bold text-[#1C1917]">
-                            <span>{user.name}</span>
-                            <ShieldCheck className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-                          </div>
-                          <p className="truncate text-[12px] text-[#78716C]">{user.email}</p>
-                          <p className="mt-0.5 text-[11.5px] font-medium text-[#E85D3F]">
-                            {user.year} · {user.program} · {user.occ}
-                          </p>
-                        </div>
-
-                        <div className="py-1">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProfileMenuOpen(false)
-                              setScheduleSubTab('profile')
-                              handleNavigateTab('schedule', 'ProfileDropdown')
-                            }}
-                            className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-[13px] font-semibold text-[#44403C] hover:bg-orange-50/70 hover:text-[#1C1917]"
-                          >
-                            <UserCheck className="h-4 w-4 text-[#E85D3F]" aria-hidden="true" />
-                            Edit Buddy Profile
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProfileMenuOpen(false)
-                              setAuthModalMode('login')
-                            }}
-                            className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-[13px] font-semibold text-[#44403C] hover:bg-orange-50/70 hover:text-[#1C1917]"
-                          >
-                            <ShieldCheck className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-                            Siswamail Verification
-                          </button>
-                        </div>
-
-                        <div className="border-t border-stone-100 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProfileMenuOpen(false)
-                              setIsLoggedIn(false)
-                              pushToast('Logged out — sign in anytime from top right', 'info')
-                            }}
-                            className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-[13px] font-semibold text-red-600 hover:bg-red-50"
-                          >
-                            <LogOut className="h-4 w-4" aria-hidden="true" />
-                            Log out
-                          </button>
-                        </div>
-                      </div>
+                    {notifOpen && (
+                      <NotificationsPopover
+                        notifications={notifications}
+                        onMarkAllRead={() =>
+                          setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+                        }
+                        onSelectNotification={handleOpenNotification}
+                        onViewAllMessages={() => {
+                          setNotifOpen(false)
+                          handleNavigateTab('messages', 'NotifFooter')
+                        }}
+                      />
                     )}
                   </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthModalMode('login')
-                        recordStep('OpenLogin')
-                      }}
-                      className="h-9 rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap text-[#44403C] transition-colors hover:bg-orange-50 hover:text-[#1C1917]"
-                    >
-                      Log in
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthModalMode('signup')
-                        recordStep('OpenSignUp')
-                      }}
-                      className="bm-btn-primary h-9 rounded-full px-4 text-[13.5px] font-bold whitespace-nowrap text-white"
-                    >
-                      Sign up
-                    </button>
-                  </div>
-                )}
+
+                  {isLoggedIn ? (
+                    <div ref={profileMenuRef} className="relative">
+                      <button
+                        type="button"
+                        aria-expanded={profileMenuOpen}
+                        aria-label="Open student profile menu"
+                        onClick={() => {
+                          setProfileMenuOpen((v) => !v)
+                          setNotifOpen(false)
+                        }}
+                        className="inline-flex h-9 items-center gap-2 rounded-full border border-stone-200/90 bg-white pr-3 pl-1.5 text-[13px] font-bold text-[#1C1917] shadow-2xs transition-all hover:border-orange-300"
+                      >
+                        <UserAvatarBadge user={user} sizeClass="h-6 w-6 text-[11px]" roundedClass="rounded-full" />
+                        <span className="whitespace-nowrap">{user.name}</span>
+                        <ChevronDown className="h-3.5 w-3.5 text-[#78716C]" aria-hidden="true" />
+                      </button>
+
+                      {profileMenuOpen && (
+                        <div className="bm-animate-enter absolute right-0 mt-2.5 w-64 overflow-hidden rounded-2xl border border-stone-200 bg-white p-1.5 shadow-2xl">
+                          <div className="border-b border-stone-100 px-3.5 py-2.5">
+                            <div className="flex items-center gap-1.5 text-[13.5px] font-bold text-[#1C1917]">
+                              <span>{user.name}</span>
+                              <ShieldCheck className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                            </div>
+                            <p className="truncate text-[12px] text-[#78716C]">{user.email}</p>
+                            <p className="mt-0.5 text-[11.5px] font-medium text-[#E85D3F]">
+                              {user.year} · {user.program} · {user.occ}
+                            </p>
+                          </div>
+
+                          <div className="py-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setProfileMenuOpen(false)
+                                setScheduleSubTab('profile')
+                                handleNavigateTab('schedule', 'ProfileDropdown')
+                              }}
+                              className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-[13px] font-semibold text-[#44403C] hover:bg-orange-50/70 hover:text-[#1C1917]"
+                            >
+                              <UserCheck className="h-4 w-4 text-[#E85D3F]" aria-hidden="true" />
+                              Edit Buddy Profile
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setProfileMenuOpen(false)
+                                setAuthModalMode('login')
+                              }}
+                              className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-[13px] font-semibold text-[#44403C] hover:bg-orange-50/70 hover:text-[#1C1917]"
+                            >
+                              <ShieldCheck className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                              Siswamail Verification
+                            </button>
+                          </div>
+
+                          <div className="border-t border-stone-100 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setProfileMenuOpen(false)
+                                setIsLoggedIn(false)
+                                pushToast('Logged out — sign in anytime from top right', 'info')
+                              }}
+                              className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-[13px] font-semibold text-red-600 hover:bg-red-50"
+                            >
+                              <LogOut className="h-4 w-4" aria-hidden="true" />
+                              Log out
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuthModalMode('login')
+                          recordStep('OpenLogin')
+                        }}
+                        className="h-9 rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap text-[#44403C] transition-colors hover:bg-orange-50 hover:text-[#1C1917]"
+                      >
+                        Log in
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuthModalMode('signup')
+                          recordStep('OpenSignUp')
+                        }}
+                        className="bm-btn-primary h-9 rounded-full px-4 text-[13.5px] font-bold whitespace-nowrap text-white"
+                      >
+                        Sign up
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -1569,34 +1647,6 @@ export default function App() {
       </div>
 
       {/* Modals */}
-      {showQuickSearch && (
-        <QuickSearchModal
-          buddies={visibleBuddies}
-          circles={circles}
-          activities={INITIAL_ACTIVITIES}
-          onClose={() => setShowQuickSearch(false)}
-          onNavigateTab={(t) => handleNavigateTab(t, 'QuickSearch')}
-          onOpenPairBuddy={(b) => {
-            setPairModalBuddy(b)
-            recordStep(`QuickSearchPair:${b.name}`)
-          }}
-          onJumpSchedule={(buddyId) => {
-            setSelectedScheduleBuddyId(buddyId)
-            setScheduleSubTab('overlap')
-            handleNavigateTab('schedule', 'QuickSearchSlot')
-          }}
-          onProposeActivity={(act) => {
-            setProposeDraft({
-              title: act.title,
-              dateLabel: `${act.dateLabel} · ${act.timeLabel}`,
-              venue: act.venue,
-              modality: act.modality,
-              defaultThreadId: threads[0]?.id,
-            })
-          }}
-        />
-      )}
-
       {authModalMode && (
         <SiswamailModal
           initialMode={authModalMode}
