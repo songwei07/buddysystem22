@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #EFE7DC;
+    color: #1C1917;
+    caret-color: #E85D3F;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #FDE2D6;
+    color: #9A3412;
+  }
+
+  :focus-visible {
+    outline: 2px solid #E85D3F;
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #EAE0D3;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #CBB9A6;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #AE9882;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+/* ==========================================================================
+   ZERO-LAG GPU-COMPOSITED ARCHITECTURAL CAMPUS BACKGROUND
+   (Single fixed hardware-accelerated layer — zero scroll repaints!)
+   ========================================================================== */
+.bm-stage-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transform: translateZ(0);
+  background-color: #EFE7DC;
+  background-image:
+    radial-gradient(ellipse 68% 50% at 88% 0%, rgba(232, 93, 63, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse 58% 46% at 8% 12%, rgba(245, 158, 11, 0.14) 0%, transparent 58%),
+    radial-gradient(ellipse 64% 48% at 74% 94%, rgba(15, 118, 110, 0.13) 0%, transparent 62%),
+    linear-gradient(160deg, #F4ECE1 0%, #EDE3D5 52%, #E9E2D8 100%);
+}
+
+/* ==========================================================================
+   CRISP SOLID-ELEVATED SURFACES (NO backdrop-filter ON SCROLLING CARDS!)
+   Gives razor-sharp figure-ground contrast against #EFE7DC + 120fps scroll
+   ========================================================================== */
+.bm-panel {
+  background-color: #FFFDF9;
+  border: 1px solid rgba(120, 53, 15, 0.1);
+  box-shadow:
+    0 1px 2px rgba(92, 45, 18, 0.05),
+    0 12px 28px -20px rgba(92, 45, 18, 0.16);
+}
+
+.bm-card {
+  position: relative;
+  background-color: #FFFFFF;
+  border: 1px solid rgba(120, 53, 15, 0.1);
+  box-shadow:
+    0 1px 2px rgba(92, 45, 18, 0.05),
+    0 10px 24px -18px rgba(92, 45, 18, 0.16);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+
+.bm-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(232, 93, 63, 0.36);
+  box-shadow:
+    0 18px 36px -20px rgba(232, 93, 63, 0.24),
+    0 0 0 1px rgba(232, 93, 63, 0.18);
+}
+
+/* Signature Warm Terracotta-Rose Primary Gradient CTA */
+.bm-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #E85D3F 0%, #D9462F 55%, #E11D48 100%);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.25) inset,
+    0 8px 20px -8px rgba(232, 93, 63, 0.52);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease,
+    filter 160ms ease;
+}
+
+.bm-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.3) inset,
+    0 12px 24px -8px rgba(232, 93, 63, 0.6);
+}
+
+.bm-btn-primary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Hover-Gliding Magnetic Tab Highlight (GPU Transform Only) */
+.bm-glide-pill {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* ==========================================================================
+   GLOBAL CAMPUS WORLD-MAP PAIRING CANVAS
+   ========================================================================== */
+.bm-topology-canvas {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(232, 93, 63, 0.1), transparent 56%),
+    radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.11), transparent 46%),
+    radial-gradient(circle at 14% 78%, rgba(15, 118, 110, 0.1), transparent 48%),
+    #FFFDF9;
+  border: 1px solid rgba(120, 53, 15, 0.11);
+  box-shadow:
+    0 1px 2px rgba(92, 45, 18, 0.05),
+    0 18px 40px -24px rgba(154, 52, 18, 0.2);
+}
+
+@keyframes bmBeamDash {
+  to { stroke-dashoffset: -28; }
+}
+
+@keyframes bmPulseHalo {
+  0% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.45; }
+  70% { transform: translate(-50%, -50%) scale(1.26); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1.26); opacity: 0; }
+}
+
+.bm-beam-flow {
+  animation: bmBeamDash 1.8s linear infinite;
+}
+
+.bm-pulse-halo {
+  animation: bmPulseHalo 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* ==========================================================================
+   FAST GPU-ONLY ENTRANCE & SCROLL REVEAL (NO filter:blur DURING ANIMATION)
+   ========================================================================== */
+@keyframes bmTabEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.bm-animate-enter {
+  animation: bmTabEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bm-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bm-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Warm Terracotta Range Slider */
+input[type="range"].bm-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #E5D6C5;
+}
+
+input[type="range"].bm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #E85D3F, #E11D48);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(232, 93, 63, 0.42);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+input[type="range"].bm-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].bm-slider::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #E85D3F, #E11D48);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(232, 93, 63, 0.42);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .bm-pulse-halo {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
