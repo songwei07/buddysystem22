@@ -651,7 +651,7 @@ export function DiscoverView({
               const isPaired = pairedBuddyIds.includes(buddy.id)
               const isCompared = compareIds.includes(buddy.id)
               const isExpanded = expandedId === buddy.id
-              const ringR = 26
+              const ringR = 30
               const ringCirc = 2 * Math.PI * ringR
               const ringOffset = ringCirc - (score.overall / 100) * ringCirc
 
@@ -699,31 +699,31 @@ export function DiscoverView({
                           </div>
                         </div>
 
-                        {/* Spacious 64px Circular SVG Match Compatibility Ring */}
+                        {/* Spacious 72px Circular SVG Match Compatibility Ring (Landscape & Portrait) */}
                         <div
-                          className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white shadow-xs"
-                          title={`${score.overall}% AI compatibility score`}
+                          className="relative flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full bg-white shadow-xs"
+                          title={`${score.overall}% AI compatibility match`}
                         >
                           <svg
                             className="h-full w-full -rotate-90"
-                            viewBox="0 0 64 64"
+                            viewBox="0 0 72 72"
                             aria-hidden="true"
                           >
                             <circle
-                              cx="32"
-                              cy="32"
+                              cx="36"
+                              cy="36"
                               r={ringR}
                               fill="none"
                               stroke="#EDE5DC"
-                              strokeWidth="4.5"
+                              strokeWidth="5"
                             />
                             <circle
-                              cx="32"
-                              cy="32"
+                              cx="36"
+                              cy="36"
                               r={ringR}
                               fill="none"
                               stroke={score.overall >= 85 ? '#E85D3F' : '#0D9488'}
-                              strokeWidth="4.5"
+                              strokeWidth="5"
                               strokeLinecap="round"
                               strokeDasharray={ringCirc}
                               strokeDashoffset={ringOffset}
@@ -731,10 +731,10 @@ export function DiscoverView({
                             />
                           </svg>
                           <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                            <span className="text-[15.5px] font-extrabold tabular-nums text-[#1C1917]">
+                            <span className="text-[17px] font-extrabold tabular-nums text-[#1C1917]">
                               {score.overall}%
                             </span>
-                            <span className="mt-0.5 text-[9px] font-bold tracking-wider text-[#78716C] uppercase">
+                            <span className="mt-1 text-[10px] font-bold tracking-wider text-[#78716C] uppercase">
                               match
                             </span>
                           </div>
@@ -1045,7 +1045,7 @@ export function DiscoverView({
                       Recommended Study Circle
                     </span>
                     <span className="font-bold tabular-nums text-[#0F766E]">
-                      {recommendedCircle.fit.score}% fit
+                      {recommendedCircle.fit.score}% match
                     </span>
                   </div>
                   <h3 className="mt-2.5 text-[16px] font-bold text-[#1C1917]">

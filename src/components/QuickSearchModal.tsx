@@ -98,7 +98,7 @@ export function QuickSearchModal({
       id: `c-${c.id}`,
       category: 'Study Circle',
       title: c.name,
-      subtitle: `${c.course.split(' ')[0]} · ${c.occ} · ${c.modality} · Check slot fit`,
+      subtitle: `${c.course.split(' ')[0]} · ${c.occ} · ${c.modality} · Check slot match`,
       onSelect: () => onJumpSchedule(c.hostBuddyId),
     }))
 

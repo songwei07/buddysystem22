@@ -228,7 +228,7 @@ export function StudyGroupsView({
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
           {scoredCircles.map(({ circle, fit }, idx) => {
             const spotsLeft = Math.max(0, circle.maxMembers - circle.members.length)
-            const ringR = 26
+            const ringR = 30
             const ringCirc = 2 * Math.PI * ringR
             const ringOffset = ringCirc - (fit.score / 100) * ringCirc
             const isTopFit = fit.score >= 85
@@ -265,31 +265,31 @@ export function StudyGroupsView({
                         </h2>
                       </div>
 
-                      {/* Spacious 64px Circular SVG Compatibility Ring */}
+                      {/* Spacious 72px Circular SVG Match Ring (Landscape & Portrait) */}
                       <div
-                        className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white shadow-xs"
-                        title={`${fit.score}% AI circle fit`}
+                        className="relative flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full bg-white shadow-xs"
+                        title={`${fit.score}% AI circle match`}
                       >
                         <svg
                           className="h-full w-full -rotate-90"
-                          viewBox="0 0 64 64"
+                          viewBox="0 0 72 72"
                           aria-hidden="true"
                         >
                           <circle
-                            cx="32"
-                            cy="32"
+                            cx="36"
+                            cy="36"
                             r={ringR}
                             fill="none"
                             stroke="#EDE5DC"
-                            strokeWidth="4.5"
+                            strokeWidth="5"
                           />
                           <circle
-                            cx="32"
-                            cy="32"
+                            cx="36"
+                            cy="36"
                             r={ringR}
                             fill="none"
                             stroke={isTopFit ? '#E85D3F' : '#0D9488'}
-                            strokeWidth="4.5"
+                            strokeWidth="5"
                             strokeLinecap="round"
                             strokeDasharray={ringCirc}
                             strokeDashoffset={ringOffset}
@@ -297,11 +297,11 @@ export function StudyGroupsView({
                           />
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                          <span className="text-[15.5px] font-extrabold tabular-nums text-[#1C1917]">
+                          <span className="text-[17px] font-extrabold tabular-nums text-[#1C1917]">
                             {fit.score}%
                           </span>
-                          <span className="mt-0.5 text-[9px] font-bold tracking-wider text-[#78716C] uppercase">
-                            fit
+                          <span className="mt-1 text-[10px] font-bold tracking-wider text-[#78716C] uppercase">
+                            match
                           </span>
                         </div>
                       </div>
@@ -416,7 +416,7 @@ export function StudyGroupsView({
                         className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#57534E] transition-colors hover:border-orange-300 hover:text-[#C2410C]"
                       >
                         <CalendarClock className="h-3.5 w-3.5 text-[#E85D3F]" aria-hidden="true" />
-                        Slot Fit ({fit.mutualSlots.length})
+                        Slot Match ({fit.mutualSlots.length})
                       </button>
 
                       {circle.joined && (
