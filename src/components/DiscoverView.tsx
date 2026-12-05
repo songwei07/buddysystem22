@@ -231,9 +231,14 @@ export function DiscoverView({
 
   return (
     <div className="space-y-12">
-      {/* SUNLIT EDITORIAL HERO */}
-      <section className="bm-animate-enter grid grid-cols-1 items-center gap-8 xl:grid-cols-12">
-        <div className="space-y-5 xl:col-span-6">
+      {/* SUNLIT EDITORIAL HERO (Top-Aligned — Zero Blank Top Gap & Zero Jump on Map Click) */}
+      <section className="bm-animate-enter grid grid-cols-1 items-start gap-8 xl:grid-cols-12">
+        <div className="space-y-5 xl:col-span-6 xl:pt-1">
+          <div className="inline-flex items-center gap-2 rounded-full border border-orange-200/90 bg-white/90 px-3 py-1 text-[12px] font-bold text-[#C2410C] shadow-2xs">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+            UM FSKTM · Verified @siswa.um.edu.my Buddy Matching
+          </div>
+
           <h1 className="text-[32px] font-extrabold tracking-[-0.028em] leading-[1.1] text-[#1C1917] sm:text-[38px] xl:text-[42px]">
             Find a study partner{' '}
             <span className="font-editorial font-normal italic text-[#E85D3F]">
@@ -276,7 +281,7 @@ export function DiscoverView({
                     className={`rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                       selected
                         ? 'border-[#E85D3F] bg-orange-50/85 text-[#1C1917] shadow-xs'
-                        : 'border-slate-200/90 bg-white/85 text-[#44403C] hover:border-orange-300 hover:bg-white'
+                        : 'border-stone-200/90 bg-white text-[#44403C] hover:border-orange-300'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -308,11 +313,33 @@ export function DiscoverView({
             <button
               type="button"
               onClick={() => onNavigateTab('study_groups')}
-              className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/85 px-5 py-2.5 text-[14px] font-semibold text-[#1C1917] shadow-xs backdrop-blur-md transition-all hover:border-orange-300 hover:bg-white"
+              className="inline-flex items-center gap-2 rounded-full border border-stone-300/90 bg-white px-5 py-2.5 text-[14px] font-semibold text-[#1C1917] shadow-xs transition-all hover:border-orange-300 hover:bg-orange-50/50"
             >
               <Users className="h-4 w-4 text-[#E85D3F]" aria-hidden="true" />
               Browse Study Circles
             </button>
+          </div>
+
+          {/* Compact Campus Snapshot Strip (Balances Hero Column Visually) */}
+          <div className="grid grid-cols-3 gap-2.5 pt-2">
+            <div className="rounded-2xl border border-stone-200/80 bg-white/90 px-3.5 py-2.5 shadow-2xs">
+              <div className="text-[17px] font-extrabold tabular-nums text-[#E85D3F]">
+                {scoredBuddies.length}
+              </div>
+              <div className="text-[11.5px] font-medium text-[#78716C]">Verified peers</div>
+            </div>
+            <div className="rounded-2xl border border-stone-200/80 bg-white/90 px-3.5 py-2.5 shadow-2xs">
+              <div className="text-[17px] font-extrabold tabular-nums text-[#0F766E]">
+                {user.availability.length}
+              </div>
+              <div className="text-[11.5px] font-medium text-[#78716C]">Your free slots</div>
+            </div>
+            <div className="rounded-2xl border border-stone-200/80 bg-white/90 px-3.5 py-2.5 shadow-2xs">
+              <div className="text-[17px] font-extrabold tabular-nums text-[#1C1917]">
+                {circles.length}
+              </div>
+              <div className="text-[11.5px] font-medium text-[#78716C]">Study circles</div>
+            </div>
           </div>
         </div>
 
@@ -617,28 +644,28 @@ export function DiscoverView({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
             {filtered.map(({ buddy, score }, idx) => {
               const isSaved = savedBuddyIds.includes(buddy.id)
               const isSent = sentBuddyIds.includes(buddy.id)
               const isPaired = pairedBuddyIds.includes(buddy.id)
               const isCompared = compareIds.includes(buddy.id)
               const isExpanded = expandedId === buddy.id
-              const ringR = 21
+              const ringR = 26
               const ringCirc = 2 * Math.PI * ringR
               const ringOffset = ringCirc - (score.overall / 100) * ringCirc
 
               return (
                 <ScrollReveal key={buddy.id} delayMs={(idx % 4) * 55}>
                   <article
-                    className={`bm-card group flex h-full flex-col justify-between overflow-hidden rounded-3xl ${
+                    className={`bm-card group flex flex-col justify-between overflow-hidden rounded-3xl ${
                       isCompared ? '!border-[#E85D3F] ring-2 ring-orange-200/80' : ''
                     }`}
                   >
                     <div>
-                      {/* Tinted Personalized Visual Header Band + Circular Score Ring */}
+                      {/* Tinted Personalized Visual Header Band + 64px Circular Score Ring */}
                       <div
-                        className="flex items-center justify-between gap-3 border-b border-slate-100/90 px-5 py-4"
+                        className="flex items-center justify-between gap-3 border-b border-stone-100/90 px-5 py-4"
                         style={{
                           background: `linear-gradient(125deg, ${buddy.avatarBg}88 0%, rgba(255,255,255,0.88) 58%, rgba(255,247,237,0.65) 100%)`,
                         }}
@@ -652,13 +679,13 @@ export function DiscoverView({
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <h3 className="truncate text-[17px] font-extrabold tracking-tight text-[#1C1917]">
+                              <h3 className="truncate text-[16.5px] font-extrabold tracking-tight text-[#1C1917]">
                                 {buddy.name}
                               </h3>
                               {buddy.verified && (
                                 <span
                                   title="Verified @siswa.um.edu.my student"
-                                  className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-bold text-[#0F766E] shadow-xs"
+                                  className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-[#0F766E] shadow-xs"
                                 >
                                   <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                                   Verified
@@ -672,31 +699,31 @@ export function DiscoverView({
                           </div>
                         </div>
 
-                        {/* Circular SVG Match Compatibility Ring (Always Clear, Never Covered) */}
+                        {/* Spacious 64px Circular SVG Match Compatibility Ring */}
                         <div
-                          className="relative flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-white/90 shadow-xs"
+                          className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white shadow-xs"
                           title={`${score.overall}% AI compatibility score`}
                         >
                           <svg
                             className="h-full w-full -rotate-90"
-                            viewBox="0 0 52 52"
+                            viewBox="0 0 64 64"
                             aria-hidden="true"
                           >
                             <circle
-                              cx="26"
-                              cy="26"
+                              cx="32"
+                              cy="32"
                               r={ringR}
                               fill="none"
-                              stroke="#E2E8F0"
-                              strokeWidth="4"
+                              stroke="#EDE5DC"
+                              strokeWidth="4.5"
                             />
                             <circle
-                              cx="26"
-                              cy="26"
+                              cx="32"
+                              cy="32"
                               r={ringR}
                               fill="none"
-                              stroke={score.overall >= 88 ? '#E85D3F' : '#0D9488'}
-                              strokeWidth="4"
+                              stroke={score.overall >= 85 ? '#E85D3F' : '#0D9488'}
+                              strokeWidth="4.5"
                               strokeLinecap="round"
                               strokeDasharray={ringCirc}
                               strokeDashoffset={ringOffset}
@@ -704,10 +731,10 @@ export function DiscoverView({
                             />
                           </svg>
                           <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                            <span className="text-[13.5px] font-extrabold tabular-nums text-[#1C1917]">
+                            <span className="text-[15.5px] font-extrabold tabular-nums text-[#1C1917]">
                               {score.overall}%
                             </span>
-                            <span className="mt-0.5 text-[8.5px] font-bold tracking-wider text-[#78716C] uppercase">
+                            <span className="mt-0.5 text-[9px] font-bold tracking-wider text-[#78716C] uppercase">
                               match
                             </span>
                           </div>

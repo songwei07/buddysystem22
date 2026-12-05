@@ -225,19 +225,19 @@ export function StudyGroupsView({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
           {scoredCircles.map(({ circle, fit }, idx) => {
             const spotsLeft = Math.max(0, circle.maxMembers - circle.members.length)
-            const ringR = 21
+            const ringR = 26
             const ringCirc = 2 * Math.PI * ringR
             const ringOffset = ringCirc - (fit.score / 100) * ringCirc
             const isTopFit = fit.score >= 85
 
             return (
               <ScrollReveal key={circle.id} delayMs={(idx % 4) * 55}>
-                <article className="bm-card flex h-full flex-col justify-between overflow-hidden rounded-3xl">
+                <article className="bm-card flex flex-col justify-between overflow-hidden rounded-3xl">
                   <div>
-                    {/* Tinted Visual Header Band + Circular SVG Circle-Fit Ring */}
+                    {/* Tinted Visual Header Band + Spacious 64px Circular Fit Ring */}
                     <div
                       className="flex items-center justify-between gap-3.5 border-b border-stone-100 px-5 py-4"
                       style={{
@@ -265,31 +265,31 @@ export function StudyGroupsView({
                         </h2>
                       </div>
 
-                      {/* Circular SVG Compatibility Ring */}
+                      {/* Spacious 64px Circular SVG Compatibility Ring */}
                       <div
-                        className="relative flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-white shadow-xs"
+                        className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white shadow-xs"
                         title={`${fit.score}% AI circle fit`}
                       >
                         <svg
                           className="h-full w-full -rotate-90"
-                          viewBox="0 0 52 52"
+                          viewBox="0 0 64 64"
                           aria-hidden="true"
                         >
                           <circle
-                            cx="26"
-                            cy="26"
+                            cx="32"
+                            cy="32"
                             r={ringR}
                             fill="none"
-                            stroke="#E7E0D8"
-                            strokeWidth="4"
+                            stroke="#EDE5DC"
+                            strokeWidth="4.5"
                           />
                           <circle
-                            cx="26"
-                            cy="26"
+                            cx="32"
+                            cy="32"
                             r={ringR}
                             fill="none"
                             stroke={isTopFit ? '#E85D3F' : '#0D9488'}
-                            strokeWidth="4"
+                            strokeWidth="4.5"
                             strokeLinecap="round"
                             strokeDasharray={ringCirc}
                             strokeDashoffset={ringOffset}
@@ -297,10 +297,10 @@ export function StudyGroupsView({
                           />
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                          <span className="text-[13.5px] font-extrabold tabular-nums text-[#1C1917]">
+                          <span className="text-[15.5px] font-extrabold tabular-nums text-[#1C1917]">
                             {fit.score}%
                           </span>
-                          <span className="mt-0.5 text-[8.5px] font-bold tracking-wider text-[#78716C] uppercase">
+                          <span className="mt-0.5 text-[9px] font-bold tracking-wider text-[#78716C] uppercase">
                             fit
                           </span>
                         </div>

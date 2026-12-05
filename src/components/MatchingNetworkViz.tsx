@@ -436,19 +436,24 @@ export function MatchingNetworkViz({
             ))}
           </div>
 
-          {/* Row 3: Fit Summary + Calm Note */}
+          {/* Row 3: Fit Summary + Consistent Single-Line Note Slot (No Dock Height Jump) */}
           <p className="mt-2.5 text-[13px] font-medium text-[#292524]">
             {activeItem.score.headlineReason}
           </p>
-          {activeItem.score.tradeoff && (
-            <div className="mt-2 flex items-center gap-2 rounded-xl border border-stone-200/75 bg-[#FAF4EC] px-3 py-1.5 text-[12px] text-[#57534E]">
-              <Info className="h-3.5 w-3.5 shrink-0 text-[#78716C]" aria-hidden="true" />
-              <span>
+          <div className="mt-2 flex min-h-[34px] items-center gap-2 rounded-xl border border-stone-200/75 bg-[#FAF4EC] px-3 py-1.5 text-[12px] text-[#57534E]">
+            <Info className="h-3.5 w-3.5 shrink-0 text-[#78716C]" aria-hidden="true" />
+            {activeItem.score.tradeoff ? (
+              <span className="truncate" title={activeItem.score.tradeoff}>
                 <strong className="font-semibold text-[#44403C]">Good to know:</strong>{' '}
                 {activeItem.score.tradeoff}
               </span>
-            </div>
-          )}
+            ) : (
+              <span className="truncate text-[#0F766E]">
+                <strong className="font-semibold">Strong alignment:</strong> Same comfort pace and
+                overlapping campus schedule
+              </span>
+            )}
+          </div>
 
           {/* Row 4: Balanced Full-Width Footer Actions */}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
