@@ -225,7 +225,7 @@ export function StudyGroupsView({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {scoredCircles.map(({ circle, fit }, idx) => {
             const spotsLeft = Math.max(0, circle.maxMembers - circle.members.length)
             const ringR = 30
@@ -234,8 +234,8 @@ export function StudyGroupsView({
             const isTopFit = fit.score >= 85
 
             return (
-              <ScrollReveal key={circle.id} delayMs={(idx % 4) * 55}>
-                <article className="bm-card flex flex-col justify-between overflow-hidden rounded-3xl">
+              <ScrollReveal key={circle.id} delayMs={(idx % 4) * 55} className="h-full">
+                <article className="bm-card flex h-full flex-col justify-between overflow-hidden rounded-3xl">
                   <div>
                     {/* Tinted Visual Header Band + Spacious 64px Circular Fit Ring */}
                     <div

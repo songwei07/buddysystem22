@@ -72,14 +72,14 @@ export function ActivitiesView({
       </div>
 
       {/* Compact Cards Matching Study Circles Proportions (Landscape & Portrait) */}
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {filtered.map((act, idx) => {
           const matchingHobbies = act.relatedHobbies.filter((h) => userHobbies.includes(h))
           const primaryHobby = matchingHobbies[0] ?? act.relatedHobbies[0]
 
           return (
-            <ScrollReveal key={act.id} delayMs={(idx % 4) * 55}>
-              <article className="bm-card flex flex-col justify-between overflow-hidden rounded-3xl">
+            <ScrollReveal key={act.id} delayMs={(idx % 4) * 55} className="h-full">
+              <article className="bm-card flex h-full flex-col justify-between overflow-hidden rounded-3xl">
                 <div>
                   {/* Tinted Visual Header Band */}
                   <div

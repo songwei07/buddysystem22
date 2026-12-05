@@ -99,7 +99,12 @@ export function DiscoverView({
   const [savedOnly, setSavedOnly] = useState(false)
   const [weightsOpen, setWeightsOpen] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [whyModalId, setWhyModalId] = useState<string | null>(null)
+
+  const whyModalItem = useMemo(
+    () => (whyModalId ? scoredBuddies.find((s) => s.buddy.id === whyModalId) ?? null : null),
+    [whyModalId, scoredBuddies],
+  )
 
   useEffect(() => {
     if (initialHobbyFilter) {
@@ -644,21 +649,20 @@ export function DiscoverView({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             {filtered.map(({ buddy, score }, idx) => {
               const isSaved = savedBuddyIds.includes(buddy.id)
               const isSent = sentBuddyIds.includes(buddy.id)
               const isPaired = pairedBuddyIds.includes(buddy.id)
               const isCompared = compareIds.includes(buddy.id)
-              const isExpanded = expandedId === buddy.id
               const ringR = 30
               const ringCirc = 2 * Math.PI * ringR
               const ringOffset = ringCirc - (score.overall / 100) * ringCirc
 
               return (
-                <ScrollReveal key={buddy.id} delayMs={(idx % 4) * 55}>
+                <ScrollReveal key={buddy.id} delayMs={(idx % 4) * 55} className="h-full">
                   <article
-                    className={`bm-card group flex flex-col justify-between overflow-hidden rounded-3xl ${
+                    className={`bm-card group flex h-full flex-col justify-between overflow-hidden rounded-3xl ${
                       isCompared ? '!border-[#E85D3F] ring-2 ring-orange-200/80' : ''
                     }`}
                   >
@@ -758,23 +762,18 @@ export function DiscoverView({
                           </span>
                         </div>
 
-                        {/* Highlighted Key Match Insight + Expandable Why Drawer Trigger */}
-                        <div className="flex items-start justify-between gap-3 rounded-2xl border-l-[3px] border-[#E85D3F] bg-orange-50/60 px-3.5 py-2.5">
+                        {/* Highlighted Key Match Insight + Clean Floating Why Sheet Trigger */}
+                        <div className="flex items-center justify-between gap-3 rounded-2xl border-l-[3px] border-[#E85D3F] bg-orange-50/60 px-3.5 py-2.5">
                           <p className="text-[13.5px] leading-snug font-semibold text-[#292524]">
                             {score.headlineReason}
                           </p>
                           <button
                             type="button"
-                            aria-expanded={isExpanded}
-                            onClick={() => setExpandedId(isExpanded ? null : buddy.id)}
-                            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-bold text-[#E85D3F] shadow-xs transition-colors hover:bg-[#E85D3F] hover:text-white"
+                            onClick={() => setWhyModalId(buddy.id)}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-[12px] font-bold text-[#E85D3F] shadow-xs transition-colors hover:bg-[#E85D3F] hover:text-white"
                           >
                             Why
-                            {isExpanded ? (
-                              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                            ) : (
-                              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
+                            <ArrowRight className="h-3 w-3" aria-hidden="true" />
                           </button>
                         </div>
 
@@ -788,7 +787,7 @@ export function DiscoverView({
                                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold ${
                                   shared
                                     ? 'bg-orange-50 text-[#C2410C] ring-1 ring-orange-200/75'
-                                    : 'bg-slate-100/90 text-[#57534E]'
+                                    : 'bg-stone-100/90 text-[#57534E]'
                                 }`}
                               >
                                 {shared && <Check className="h-3 w-3" aria-hidden="true" />}
@@ -806,11 +805,11 @@ export function DiscoverView({
                           ))}
                         </div>
 
-                        {/* Calm Good-to-Know Note */}
-                        {score.tradeoff && (
-                          <div className="flex items-start gap-2 rounded-xl border border-slate-200/70 bg-[#FAF4EC] px-3 py-2 text-[12px] leading-relaxed text-[#57534E]">
+                        {/* Consistent Full-Width Alignment Note (Keeps Every Row Flush & Equal Height) */}
+                        {score.tradeoff ? (
+                          <div className="flex min-h-[46px] items-center gap-2 rounded-xl border border-stone-200/80 bg-[#FAF4EC] px-3 py-2 text-[12px] leading-snug text-[#57534E]">
                             <Info
-                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#78716C]"
+                              className="h-3.5 w-3.5 shrink-0 text-[#78716C]"
                               aria-hidden="true"
                             />
                             <span>
@@ -818,57 +817,14 @@ export function DiscoverView({
                               {score.tradeoff}
                             </span>
                           </div>
-                        )}
-
-                        {/* Progressive Disclosure AI Breakdown Drawer */}
-                        {isExpanded && (
-                          <div className="bm-animate-enter space-y-3.5 rounded-2xl border border-slate-200/80 bg-[#FAF4EC] p-4">
-                            <p className="text-[13px] leading-relaxed text-[#44403C]">{buddy.bio}</p>
-
-                            <div className="grid grid-cols-2 gap-x-5 gap-y-2.5 border-t border-slate-200/80 pt-3">
-                              {[
-                                { label: 'Hobbies', value: score.hobbies },
-                                { label: 'Timetable', value: score.timetable },
-                                { label: 'Course / OCC', value: score.courseOcc },
-                                { label: 'Comfort & Area', value: score.comfortLocation },
-                              ].map((metric) => (
-                                <div key={metric.label}>
-                                  <div className="flex items-center justify-between text-[12.5px] text-[#57534E]">
-                                    <span>{metric.label}</span>
-                                    <span className="font-bold tabular-nums text-[#1C1917]">
-                                      {metric.value}%
-                                    </span>
-                                  </div>
-                                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                                    <div
-                                      className="h-full rounded-full bg-gradient-to-r from-[#E85D3F] to-[#F59E0B] transition-[width] duration-300"
-                                      style={{ width: `${metric.value}%` }}
-                                    />
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-
-                            <ul className="space-y-1.5 border-t border-slate-200/80 pt-3 text-[12.5px] text-[#44403C]">
-                              {score.reasons.map((r) => (
-                                <li key={r} className="flex items-start gap-2">
-                                  <Check
-                                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]"
-                                    aria-hidden="true"
-                                  />
-                                  <span>{r}</span>
-                                </li>
-                              ))}
-                              {score.mutualSlots[0] && (
-                                <li className="flex items-start gap-2 text-[#57534E]">
-                                  <CalendarClock
-                                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E85D3F]"
-                                    aria-hidden="true"
-                                  />
-                                  <span>Next mutual slot: {formatSlotLabel(score.mutualSlots[0])}</span>
-                                </li>
-                              )}
-                            </ul>
+                        ) : (
+                          <div className="flex min-h-[46px] items-center gap-2 rounded-xl border border-teal-200/70 bg-teal-50/55 px-3 py-2 text-[12px] leading-snug text-[#0F766E]">
+                            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>
+                              <strong className="font-semibold">Strong alignment:</strong> Same
+                              study comfort pace ({buddy.comfortStyle}) and overlapping weekly free
+                              slots
+                            </span>
                           </div>
                         )}
                       </div>
@@ -1079,6 +1035,152 @@ export function DiscoverView({
           </div>
         </section>
       </ScrollReveal>
+      {/* Floating "Why You Matched" Breakdown Sheet (Zero Grid Shift, Zero Blank Holes!) */}
+      {whyModalItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-stone-950/50 p-0 sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="why-match-title"
+          onClick={(e) => e.target === e.currentTarget && setWhyModalId(null)}
+          onKeyDown={(e) => e.key === 'Escape' && setWhyModalId(null)}
+        >
+          <div className="bm-animate-enter flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-stone-200 bg-white text-[#1C1917] shadow-2xl sm:rounded-3xl">
+            {/* Sheet Header */}
+            <div
+              className="flex items-center justify-between gap-3 border-b border-stone-100 px-5 py-4 sm:px-6"
+              style={{
+                background: `linear-gradient(125deg, ${whyModalItem.buddy.avatarBg}88 0%, rgba(255,255,255,0.92) 65%, rgba(255,247,237,0.7) 100%)`,
+              }}
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-[15px] font-extrabold shadow-sm ring-2 ring-white"
+                  style={{
+                    backgroundColor: whyModalItem.buddy.avatarBg,
+                    color: whyModalItem.buddy.avatarFg,
+                  }}
+                >
+                  {whyModalItem.buddy.initials}
+                </span>
+                <div className="min-w-0">
+                  <h2 id="why-match-title" className="truncate text-[17px] font-extrabold text-[#1C1917]">
+                    Why you matched with {whyModalItem.buddy.name}
+                  </h2>
+                  <p className="truncate text-[12.5px] font-medium text-[#57534E]">
+                    {whyModalItem.score.overall}% AI match · {whyModalItem.buddy.year} ·{' '}
+                    {whyModalItem.buddy.occ}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setWhyModalId(null)}
+                aria-label="Close match breakdown"
+                className="rounded-full bg-white/90 p-1.5 text-[#57534E] shadow-xs hover:text-[#1C1917]"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Sheet Body */}
+            <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+              <p className="rounded-2xl bg-[#FAF4EC] p-3.5 text-[13.5px] leading-relaxed text-[#44403C]">
+                {whyModalItem.buddy.bio}
+              </p>
+
+              {/* 4 Sub-Score Bars */}
+              <div className="grid grid-cols-2 gap-x-5 gap-y-3 rounded-2xl border border-stone-200/80 bg-white p-4">
+                {[
+                  { label: 'Hobbies', value: whyModalItem.score.hobbies },
+                  { label: 'Timetable', value: whyModalItem.score.timetable },
+                  { label: 'Course / OCC', value: whyModalItem.score.courseOcc },
+                  { label: 'Comfort & Area', value: whyModalItem.score.comfortLocation },
+                ].map((metric) => (
+                  <div key={metric.label}>
+                    <div className="flex items-center justify-between text-[12.5px] text-[#57534E]">
+                      <span className="font-medium">{metric.label}</span>
+                      <span className="font-extrabold tabular-nums text-[#1C1917]">
+                        {metric.value}%
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-stone-200">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#E85D3F] to-[#F59E0B]"
+                        style={{ width: `${metric.value}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Transparent Match Reasons */}
+              <ul className="space-y-2 text-[13.5px] text-[#44403C]">
+                {whyModalItem.score.reasons.map((r) => (
+                  <li key={r} className="flex items-start gap-2">
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]"
+                      aria-hidden="true"
+                    />
+                    <span>{r}</span>
+                  </li>
+                ))}
+                {whyModalItem.score.mutualSlots[0] && (
+                  <li className="flex items-start gap-2 font-medium text-[#1C1917]">
+                    <CalendarClock
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#E85D3F]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Next mutual slot: {formatSlotLabel(whyModalItem.score.mutualSlots[0])}
+                    </span>
+                  </li>
+                )}
+              </ul>
+
+              {whyModalItem.score.tradeoff && (
+                <div className="flex items-start gap-2 rounded-xl border border-stone-200 bg-[#FAF4EC] px-3.5 py-2.5 text-[12.5px] text-[#57534E]">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#78716C]" aria-hidden="true" />
+                  <span>
+                    <strong className="font-semibold text-[#1C1917]">Good to know:</strong>{' '}
+                    {whyModalItem.score.tradeoff}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Sheet Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-stone-100 bg-[#FAF4EC] px-5 py-3.5 sm:px-6">
+              <button
+                type="button"
+                onClick={() => {
+                  const id = whyModalItem.buddy.id
+                  setWhyModalId(null)
+                  onJumpToSchedule(id)
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-2 text-[13px] font-bold text-[#44403C] hover:border-teal-400 hover:text-[#0F766E]"
+              >
+                <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                Compare {whyModalItem.score.mutualSlots.length} Slots
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const target = whyModalItem.buddy
+                  setWhyModalId(null)
+                  onOpenPairModal(target)
+                }}
+                className="bm-btn-primary inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-[13px] font-bold text-white"
+              >
+                Start with Icebreaker
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
