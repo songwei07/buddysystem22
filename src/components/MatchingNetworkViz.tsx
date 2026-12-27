@@ -137,10 +137,11 @@ export function MatchingNetworkViz({
     [displayedNodes.length],
   )
 
-  const [activeId, setActiveId] = useState<string>(displayedNodes[0]?.buddy.id ?? '')
+  const [activeId, setActiveId] = useState<string>('')
 
-  const activeItem =
-    displayedNodes.find((item) => item.buddy.id === activeId) ?? displayedNodes[0]
+  const activeItem = activeId
+    ? displayedNodes.find((item) => item.buddy.id === activeId) ?? null
+    : null
 
   return (
     <div className="bm-topology-canvas flex flex-col justify-between overflow-hidden rounded-3xl p-4 sm:p-5">
@@ -278,12 +279,14 @@ export function MatchingNetworkViz({
         {/* Central Hub Node (You · UM KL) */}
         <div className="absolute top-1/2 left-1/2 z-10 flex h-[78px] w-[78px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-[#E85D3F] to-[#E11D48] text-center shadow-[0_12px_28px_-8px_rgba(232,93,63,0.55)]">
           {user.avatarUrl ? (
-            <img src={user.avatarUrl} alt={user.name} className="h-full w-full object-cover" />
+            <img src={user.avatarUrl} alt={user.name || 'You'} className="h-full w-full object-cover" />
           ) : (
             <>
-              <span className="text-[15px] font-extrabold text-white">{user.initials}</span>
+              <span className="text-[15px] font-extrabold text-white">
+                {user.initials && user.initials !== '?' ? user.initials : 'YOU'}
+              </span>
               <span className="mt-0.5 text-[10px] font-semibold text-orange-100">
-                UM · {user.occ}
+                {user.occ ? `UM · ${user.occ}` : 'UM · FSKTM'}
               </span>
             </>
           )}
@@ -378,8 +381,8 @@ export function MatchingNetworkViz({
         })}
       </div>
 
-      {/* Selected-Peer Preview Dock */}
-      {activeItem && (
+      {/* Selected-Peer Preview Dock (Or Fresh Prompt Until User Picks a Node) */}
+      {activeItem ? (
         <div className="rounded-2xl border border-stone-200/85 bg-white p-4 shadow-xs">
           {/* Row 1: Identity + Overall Match Score */}
           <div className="flex items-center justify-between gap-3">
@@ -447,6 +450,11 @@ export function MatchingNetworkViz({
                 <strong className="font-semibold text-[#44403C]">Good to know:</strong>{' '}
                 {activeItem.score.tradeoff}
               </span>
+            ) : user.hobbies.length === 0 && user.courses.length === 0 ? (
+              <span className="truncate text-[#57534E]">
+                <strong className="font-semibold text-[#1C1917]">Tip:</strong> Select your hobbies
+                &amp; OCC in Profile to personalize this compatibility score
+              </span>
             ) : (
               <span className="truncate text-[#0F766E]">
                 <strong className="font-semibold">Strong alignment:</strong> Same comfort pace and
@@ -474,6 +482,15 @@ export function MatchingNetworkViz({
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
+        </div>
+      ) : (
+        <div className="flex min-h-[104px] flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300/90 bg-white/85 px-4 py-5 text-center">
+          <p className="text-[14px] font-bold text-[#1C1917]">
+            Choose any student node on the map above
+          </p>
+          <p className="mt-1 text-[12.5px] text-[#78716C]">
+            Hover or tap a peer to inspect their hobbies, course overlap, and free schedule slots.
+          </p>
         </div>
       )}
     </div>

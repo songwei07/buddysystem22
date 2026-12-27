@@ -17,7 +17,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { ChatThread, PairRequest } from '../types'
+import { ChatThread, PairRequest, TabId } from '../types'
 import { formatSlotLabel } from '../engine/matching'
 
 interface MessagesSafetyViewProps {
@@ -32,6 +32,7 @@ interface MessagesSafetyViewProps {
   onTogglePollVote: (threadId: string, messageId: string) => void
   onRateComfort: (threadId: string, rating: number) => void
   onOpenSafetyModal: (thread: ChatThread) => void
+  onNavigateTab: (tab: TabId) => void
   blockedNames: string[]
 }
 
@@ -65,6 +66,7 @@ export function MessagesSafetyView({
   onTogglePollVote,
   onRateComfort,
   onOpenSafetyModal,
+  onNavigateTab,
   blockedNames,
 }: MessagesSafetyViewProps) {
   const [activeTab, setActiveTab] = useState<MessagesTab>('dm')
@@ -384,11 +386,33 @@ export function MessagesSafetyView({
           {/* Active DM / Circle Chat Pane */}
           <div className="flex min-h-[540px] flex-col bg-white lg:col-span-8">
             {!activeThread ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-                <MessageSquare className="h-8 w-8 text-stone-300" aria-hidden="true" />
-                <p className="text-[14px] font-semibold text-[#57534E]">
-                  Select a buddy or study circle to start messaging.
-                </p>
+              <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-[#E85D3F]">
+                  <MessageSquare className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[16px] font-bold text-[#1C1917]">No active chats yet</p>
+                  <p className="mt-1 max-w-sm text-[13.5px] text-[#78716C]">
+                    Start an icebreaker with a matched peer or join a Study Circle to unlock group
+                    and 1-on-1 messaging.
+                  </p>
+                </div>
+                <div className="mt-1 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab('discover')}
+                    className="bm-btn-primary rounded-full px-4 py-2 text-[13px] font-bold text-white"
+                  >
+                    Discover Study Buddies
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab('study_groups')}
+                    className="rounded-full border border-stone-200 bg-white px-4 py-2 text-[13px] font-semibold text-[#44403C] hover:border-orange-300 hover:text-[#C2410C]"
+                  >
+                    Browse Study Circles
+                  </button>
+                </div>
               </div>
             ) : (
               <>

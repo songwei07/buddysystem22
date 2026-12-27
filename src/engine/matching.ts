@@ -52,53 +52,73 @@ export function computeBuddyCompatibility(
   const userHobbies = new Set(user.hobbies)
   const sharedHobbies = buddy.hobbies.filter((h) => userHobbies.has(h))
   const unionHobbies = new Set([...user.hobbies, ...buddy.hobbies]).size
-  const hobbyRatio =
-    unionHobbies === 0
-      ? 0.5
-      : Math.min(1, sharedHobbies.length / Math.min(3, Math.max(1, user.hobbies.length))) * 0.7 +
-        (sharedHobbies.length / unionHobbies) * 0.3
-  const hobbiesScore = Math.round(Math.min(100, Math.max(25, hobbyRatio * 100)))
+  const hobbiesScore =
+    user.hobbies.length === 0
+      ? 50
+      : Math.round(
+          Math.min(
+            100,
+            Math.max(
+              25,
+              (unionHobbies === 0
+                ? 0.5
+                : Math.min(1, sharedHobbies.length / Math.min(3, Math.max(1, user.hobbies.length))) *
+                    0.7 +
+                  (sharedHobbies.length / unionHobbies) * 0.3) * 100,
+            ),
+          ),
+        )
 
   // 2. Timetable overlap
   const userSlots = new Set(user.availability)
   const mutualSlots = buddy.availability.filter((s) => userSlots.has(s))
   const timetableRatio = Math.min(1, mutualSlots.length / 6)
-  const timetableScore = Math.round(Math.min(100, Math.max(20, 18 + timetableRatio * 82)))
+  const timetableScore =
+    user.availability.length === 0
+      ? 45
+      : Math.round(Math.min(100, Math.max(20, 18 + timetableRatio * 82)))
 
   // 3. Course & OCC compatibility
   const userCourses = new Set(user.courses)
   const sharedCourses = buddy.courses.filter((c) => userCourses.has(c))
-  const sameOcc = user.occ === buddy.occ
-  let courseOccScore = 38
+  const sameOcc = Boolean(user.occ) && user.occ === buddy.occ
+  let courseOccScore = 44
   courseOccScore += Math.min(42, sharedCourses.length * 22)
-  if (weights.preferCrossOcc) {
-    // Stakeholder Jeff Tiong insight: cross-OCC helps expand social circles
-    courseOccScore += sameOcc ? 6 : 20
-  } else {
-    courseOccScore += sameOcc ? 20 : 8
+  if (user.occ) {
+    if (weights.preferCrossOcc) {
+      // Stakeholder Jeff Tiong insight: cross-OCC helps expand social circles
+      courseOccScore += sameOcc ? 6 : 20
+    } else {
+      courseOccScore += sameOcc ? 20 : 8
+    }
   }
-  if (user.program === buddy.program) courseOccScore += 6
+  if (user.program && user.program === buddy.program) courseOccScore += 6
   courseOccScore = Math.min(100, courseOccScore)
 
   // 4. Comfort, modality & location compatibility
   let comfortLocationScore = 50
   const sameResidenceArea =
-    user.residence === buddy.residence || (user.offCampus && buddy.offCampus)
+    Boolean(user.residence) &&
+    (user.residence === buddy.residence || (user.offCampus && buddy.offCampus))
   if (sameResidenceArea) comfortLocationScore += 20
-  if (user.comfortStyle === buddy.comfortStyle) {
-    comfortLocationScore += 18
-  } else if (
-    (user.comfortStyle === 'Quiet 1-on-1' && buddy.comfortStyle === 'Small Circle (3-4)') ||
-    (user.comfortStyle === 'Small Circle (3-4)' && buddy.comfortStyle === 'Quiet 1-on-1')
-  ) {
-    comfortLocationScore += 10
+  if (user.comfortStyle) {
+    if (user.comfortStyle === buddy.comfortStyle) {
+      comfortLocationScore += 18
+    } else if (
+      (user.comfortStyle === 'Quiet 1-on-1' && buddy.comfortStyle === 'Small Circle (3-4)') ||
+      (user.comfortStyle === 'Small Circle (3-4)' && buddy.comfortStyle === 'Quiet 1-on-1')
+    ) {
+      comfortLocationScore += 10
+    }
   }
-  if (
-    user.modality === buddy.modality ||
-    user.modality === 'Hybrid' ||
-    buddy.modality === 'Hybrid'
-  ) {
-    comfortLocationScore += 12
+  if (user.modality) {
+    if (
+      user.modality === buddy.modality ||
+      user.modality === 'Hybrid' ||
+      buddy.modality === 'Hybrid'
+    ) {
+      comfortLocationScore += 12
+    }
   }
   if (user.anonymousIntro && buddy.anonymousFriendly) {
     comfortLocationScore += 6
@@ -133,6 +153,8 @@ export function computeBuddyCompatibility(
     reasons.push(
       `${mutualSlots.length} overlapping free ${mutualSlots.length === 1 ? 'block' : 'blocks'} this week`,
     )
+  } else if (user.availability.length === 0) {
+    reasons.push('Add your weekly free slots on Schedule to match study hours')
   } else {
     reasons.push('Flexible async/online coordination possible')
   }
@@ -143,7 +165,7 @@ export function computeBuddyCompatibility(
         ? 'Both live off-campus (easy hybrid/online coordination)'
         : `Same residential area (${buddy.residence})`,
     )
-  } else if (user.comfortStyle === buddy.comfortStyle) {
+  } else if (user.comfortStyle && user.comfortStyle === buddy.comfortStyle) {
     reasons.push(`Matching social pace: ${buddy.comfortStyle}`)
   }
 
@@ -161,17 +183,22 @@ export function computeBuddyCompatibility(
   const headlineReason =
     summaryParts.length > 0
       ? `Matches your ${summaryParts.slice(0, 2).join(' and ')}`
-      : `Complementary ${buddy.program} peer in ${buddy.occ}`
+      : `${buddy.program} peer in ${buddy.occ} · ${buddy.modality} study mode`
 
   // Honest AI uncertainty / trade-off disclosure (UXDA AI Trust & Responsibility principle)
   let tradeoff: string | null = null
-  if (user.modality !== buddy.modality && user.modality !== 'Hybrid' && buddy.modality !== 'Hybrid') {
+  if (
+    user.modality &&
+    user.modality !== buddy.modality &&
+    user.modality !== 'Hybrid' &&
+    buddy.modality !== 'Hybrid'
+  ) {
     tradeoff = `Different meetup mode (${buddy.modality} vs your ${user.modality}) — agree on online or campus first`
-  } else if (user.comfortStyle !== buddy.comfortStyle) {
+  } else if (user.comfortStyle && user.comfortStyle !== buddy.comfortStyle) {
     tradeoff = `Different social pace (${buddy.comfortStyle} vs your ${user.comfortStyle}) — start with a short text chat`
-  } else if (!sameOcc && !weights.preferCrossOcc) {
+  } else if (user.occ && !sameOcc && !weights.preferCrossOcc) {
     tradeoff = `Different class section (${buddy.occ}) — great for new circles, check tutorial timings`
-  } else if (mutualSlots.length <= 2) {
+  } else if (user.availability.length > 0 && mutualSlots.length <= 2) {
     tradeoff = `Only ${mutualSlots.length} overlapping free slots this week — confirm timing early`
   } else if (!buddy.anonymousFriendly && user.anonymousIntro) {
     tradeoff = `Prefers named introductions rather than anonymous first chat`
@@ -204,12 +231,13 @@ export function computeCircleCompatibility(
 
   let score = 46
   if (courseMatch) score += 26
-  if (circle.occ === user.occ || circle.occ === 'Cross-OCC') score += 10
+  if ((user.occ && circle.occ === user.occ) || circle.occ === 'Cross-OCC') score += 10
   score += Math.min(14, mutualSlots.length * 5)
   if (
-    user.modality === circle.modality ||
-    user.modality === 'Hybrid' ||
-    circle.modality === 'Hybrid'
+    user.modality &&
+    (user.modality === circle.modality ||
+      user.modality === 'Hybrid' ||
+      circle.modality === 'Hybrid')
   ) {
     score += 4
   }

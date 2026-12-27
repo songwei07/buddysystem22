@@ -6,8 +6,8 @@ interface SiswamailModalProps {
   initialMode?: 'login' | 'signup'
   currentName: string
   currentEmail: string
-  currentOcc: OCC
-  currentYear: YearOfStudy
+  currentOcc: OCC | ''
+  currentYear: YearOfStudy | ''
   onClose: () => void
   onAuthenticated: (payload: {
     mode: 'login' | 'signup'
@@ -28,11 +28,11 @@ export function SiswamailModal({
   onAuthenticated,
 }: SiswamailModalProps) {
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode)
-  const [name, setName] = useState(initialMode === 'signup' ? '' : currentName)
-  const [email, setEmail] = useState(initialMode === 'login' ? currentEmail : '')
-  const [password, setPassword] = useState(initialMode === 'login' ? '••••••••' : '')
-  const [occ, setOcc] = useState<OCC>(currentOcc)
-  const [year, setYear] = useState<YearOfStudy>(currentYear)
+  const [name, setName] = useState(initialMode === 'signup' ? currentName : currentName)
+  const [email, setEmail] = useState(currentEmail)
+  const [password, setPassword] = useState('')
+  const [occ, setOcc] = useState<OCC | ''>(currentOcc)
+  const [year, setYear] = useState<YearOfStudy | ''>(currentYear)
   const [error, setError] = useState('')
   const [status, setStatus] = useState<'idle' | 'verifying' | 'success'>('idle')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -46,6 +46,10 @@ export function SiswamailModal({
     const cleanedEmail = email.trim().toLowerCase()
     if (mode === 'signup' && name.trim().length < 2) {
       setError('Enter your full name so matched peers know who you are.')
+      return
+    }
+    if (mode === 'signup' && (!occ || !year)) {
+      setError('Select your OCC group and Year of Study to personalize matches.')
       return
     }
     if (!cleanedEmail) {
@@ -72,8 +76,8 @@ export function SiswamailModal({
           mode,
           email: cleanedEmail,
           name: mode === 'signup' ? name.trim() : undefined,
-          occ: mode === 'signup' ? occ : undefined,
-          year: mode === 'signup' ? year : undefined,
+          occ: mode === 'signup' && occ ? occ : undefined,
+          year: mode === 'signup' && year ? year : undefined,
         })
       }, 650)
     }, 500)
@@ -128,8 +132,6 @@ export function SiswamailModal({
                 onClick={() => {
                   setMode('login')
                   setError('')
-                  if (!email) setEmail(currentEmail)
-                  if (!password) setPassword('••••••••')
                 }}
                 className={`rounded-lg py-2 text-[13.5px] font-bold transition-colors ${
                   mode === 'login'
@@ -255,9 +257,10 @@ export function SiswamailModal({
                     <select
                       id="auth-occ"
                       value={occ}
-                      onChange={(e) => setOcc(e.target.value as OCC)}
+                      onChange={(e) => setOcc(e.target.value as OCC | '')}
                       className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#FAF4EC] px-3 py-2.5 text-[14px] text-[#1C1917] focus:border-[#E85D3F] focus:bg-white focus:outline-none"
                     >
+                      <option value="">Choose OCC...</option>
                       <option value="OCC 1">OCC 1</option>
                       <option value="OCC 2">OCC 2</option>
                       <option value="OCC 3">OCC 3</option>
@@ -274,12 +277,14 @@ export function SiswamailModal({
                     <select
                       id="auth-year"
                       value={year}
-                      onChange={(e) => setYear(e.target.value as YearOfStudy)}
+                      onChange={(e) => setYear(e.target.value as YearOfStudy | '')}
                       className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#FAF4EC] px-3 py-2.5 text-[14px] text-[#1C1917] focus:border-[#E85D3F] focus:bg-white focus:outline-none"
                     >
+                      <option value="">Choose Year...</option>
                       <option value="Year 1">Year 1</option>
                       <option value="Year 2">Year 2</option>
                       <option value="Year 3">Year 3</option>
+                      <option value="Year 4">Year 4</option>
                     </select>
                   </div>
                 </div>

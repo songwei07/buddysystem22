@@ -40,13 +40,13 @@ export interface UserProfile {
   email: string
   verified: boolean
   country: string
-  program: Program
-  year: YearOfStudy
-  occ: OCC
+  program: Program | ''
+  year: YearOfStudy | ''
+  occ: OCC | ''
   residence: string
   offCampus: boolean
-  modality: Modality
-  comfortStyle: ComfortStyle
+  modality: Modality | ''
+  comfortStyle: ComfortStyle | ''
   anonymousIntro: boolean
   visibility: 'Verified FSKTM Only' | 'Same OCC Priority' | 'All UM Students'
   courses: string[]

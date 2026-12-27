@@ -59,6 +59,7 @@ interface DiscoverViewProps {
   onOpenPairModal: (buddy: BuddyCandidate) => void
   onJumpToSchedule: (buddyId: string) => void
   onNavigateTab: (tab: TabId) => void
+  onOpenProfileSetup: () => void
   onToggleJoinCircle: (circleId: string) => void
   onSetAttendance: (circleId: string, status: 'going' | 'maybe') => void
   initialHobbyFilter?: string | null
@@ -83,13 +84,14 @@ export function DiscoverView({
   onOpenPairModal,
   onJumpToSchedule,
   onNavigateTab,
+  onOpenProfileSetup,
   onToggleJoinCircle,
   onSetAttendance,
   initialHobbyFilter,
   onClearInitialHobby,
 }: DiscoverViewProps) {
   const [search, setSearch] = useState('')
-  const [activeIntent, setActiveIntent] = useState<IntentPreset>('balanced')
+  const [activeIntent, setActiveIntent] = useState<IntentPreset | null>(null)
   const [hobbyFilter, setHobbyFilter] = useState<string>(initialHobbyFilter || 'All')
   const [courseFilter, setCourseFilter] = useState<string>('All')
   const [occFilter, setOccFilter] = useState<'All' | OCC>('All')
@@ -124,7 +126,7 @@ export function DiscoverView({
 
   const norm = normalizeWeights(weights)
 
-  const upcomingJoinedCircle = circles.find((c) => c.joined) ?? circles[0]
+  const upcomingJoinedCircle = circles.find((c) => c.joined) ?? null
   const recommendedCircle = useMemo(() => {
     const unjoined = circles.filter((c) => !c.joined)
     const pool = unjoined.length > 0 ? unjoined : circles
@@ -261,16 +263,28 @@ export function DiscoverView({
           </h1>
 
           <p className="max-w-xl text-[14.5px] leading-[1.6] text-[#57534E]">
-            Matched for <span className="font-semibold text-[#1C1917]">{user.name}</span> ({user.year}{' '}
-            {user.program}, {user.occ}) using transparent timetable overlap, shared interests, and
-            low-pressure icebreakers — built for friendly campus connections.
+            {user.name.trim() && (user.occ || user.program) ? (
+              <>
+                Matched for <span className="font-semibold text-[#1C1917]">{user.name}</span> (
+                {[user.year, user.program, user.occ].filter(Boolean).join(' · ')}) using transparent
+                timetable overlap, shared interests, and low-pressure icebreakers.
+              </>
+            ) : (
+              <>
+                Start fresh — pick your own matching priority below, or personalize your courses,
+                hobbies, and weekly free slots so BuddyMatch AI ranks UM FSKTM peers for you.
+              </>
+            )}
           </p>
 
-          {/* Intent-First Selector */}
+          {/* Intent-First Selector (Unselected by default so new students choose their own priority) */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[13px] font-semibold text-[#57534E]">
-                What matters most to you right now?
+                What matters most to you right now?{' '}
+                {!activeIntent && (
+                  <span className="font-bold text-[#E85D3F]">(Choose an option)</span>
+                )}
               </span>
               {isRecalculating && (
                 <span
@@ -313,16 +327,30 @@ export function DiscoverView({
 
           {/* Primary & Secondary Actions */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <a
-              href="#recommended-buddies"
-              className="bm-btn-primary group inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-bold text-white"
-            >
-              Review {filtered.length} matched peers
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </a>
+            {!user.name.trim() && user.hobbies.length === 0 ? (
+              <button
+                type="button"
+                onClick={onOpenProfileSetup}
+                className="bm-btn-primary group inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-bold text-white"
+              >
+                Personalize My Profile
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+            ) : (
+              <a
+                href="#recommended-buddies"
+                className="bm-btn-primary group inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-bold text-white"
+              >
+                Review {filtered.length} matched peers
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+            )}
 
             <button
               type="button"
@@ -826,6 +854,20 @@ export function DiscoverView({
                               {score.tradeoff}
                             </span>
                           </div>
+                        ) : user.hobbies.length === 0 && user.courses.length === 0 ? (
+                          <div className="flex min-h-[46px] items-center gap-2 rounded-xl border border-orange-200/70 bg-orange-50/45 px-3 py-2 text-[12px] leading-snug text-[#78716C]">
+                            <Info
+                              className="h-3.5 w-3.5 shrink-0 text-[#E85D3F]"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              <strong className="font-semibold text-[#1C1917]">
+                                {buddy.comfortStyle}:
+                              </strong>{' '}
+                              Pick your hobbies, OCC &amp; free slots in Profile to personalize
+                              match ranking
+                            </span>
+                          </div>
                         ) : (
                           <div className="flex min-h-[46px] items-center gap-2 rounded-xl border border-teal-200/70 bg-teal-50/55 px-3 py-2 text-[12px] leading-snug text-[#0F766E]">
                             <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -947,7 +989,7 @@ export function DiscoverView({
           </div>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            {upcomingJoinedCircle && (
+            {upcomingJoinedCircle ? (
               <div className="bm-panel flex flex-col justify-between rounded-3xl p-5 sm:p-6">
                 <div>
                   <div className="flex items-center justify-between gap-2 text-[12px]">
@@ -997,6 +1039,37 @@ export function DiscoverView({
                     }`}
                   >
                     Maybe
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="bm-panel flex flex-col justify-between rounded-3xl p-5 sm:p-6">
+                <div>
+                  <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[12px] font-bold text-[#57534E]">
+                    Upcoming Study Session
+                  </span>
+                  <h3 className="mt-2.5 text-[16px] font-bold text-[#1C1917]">
+                    No study session joined yet
+                  </h3>
+                  <p className="mt-1.5 text-[13.5px] text-[#57534E]">
+                    Join a Study Circle or mark your free time on the Weekly Calendar to schedule
+                    your first FSKTM meetup.
+                  </p>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-stone-100 pt-3.5">
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab('study_groups')}
+                    className="bm-btn-primary rounded-full px-4 py-1.5 text-[13px] font-bold text-white"
+                  >
+                    Explore Study Circles
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab('schedule')}
+                    className="rounded-full border border-stone-200 bg-white px-4 py-1.5 text-[13px] font-semibold text-[#44403C] hover:border-orange-300 hover:text-[#C2410C]"
+                  >
+                    Set Free Slots
                   </button>
                 </div>
               </div>

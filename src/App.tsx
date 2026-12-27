@@ -130,18 +130,16 @@ export default function App() {
   const [threads, setThreads] = useState<ChatThread[]>(INITIAL_THREADS)
   const [notifications, setNotifications] = useState<AppNotification[]>(INITIAL_NOTIFICATIONS)
   const [notifOpen, setNotifOpen] = useState(false)
-  const [activeThreadId, setActiveThreadId] = useState<string>(INITIAL_THREADS[0].id)
-  const [savedBuddyIds, setSavedBuddyIds] = useState<string[]>(['b-maya'])
+  const [activeThreadId, setActiveThreadId] = useState<string>('')
+  const [savedBuddyIds, setSavedBuddyIds] = useState<string[]>([])
   const [compareIds, setCompareIds] = useState<string[]>([])
-  const [selectedScheduleBuddyId, setSelectedScheduleBuddyId] = useState<string>(
-    INITIAL_BUDDIES[0].id,
-  )
+  const [selectedScheduleBuddyId, setSelectedScheduleBuddyId] = useState<string>('')
   const [discoverHobbyDeepLink, setDiscoverHobbyDeepLink] = useState<string | null>(null)
   const [blockedIds, setBlockedIds] = useState<string[]>([])
   const [blockedNames, setBlockedNames] = useState<string[]>([])
   const [aiFeedbackBoost, setAiFeedbackBoost] = useState<Record<string, number>>({})
   const [activeToast, setActiveToast] = useState<ToastItem | null>(null)
-  const [isLoggedIn, setIsLoggedIn] = useState(true)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [sidebarWidth, setSidebarWidth] = useState(264)
@@ -354,12 +352,15 @@ export default function App() {
   const unreadNotifs = notifications.filter((n) => !n.read).length
 
   const profileCompleteness = useMemo(() => {
-    let score = 40
-    if (user.verified) score += 20
+    let score = 0
+    if (user.name.trim().length >= 2 && user.program && user.year && user.occ) score += 25
+    else if (user.name.trim().length >= 2 || user.occ || user.program) score += 10
     if (user.hobbies.length >= 2) score += 15
     if (user.courses.length >= 1) score += 10
-    if (user.availability.length >= 5) score += 10
-    if (user.bio.trim().length > 20) score += 5
+    if (user.comfortStyle && user.modality && user.residence) score += 20
+    else if (user.comfortStyle || user.modality || user.residence) score += 10
+    if (user.availability.length >= 2) score += 15
+    if (user.bio.trim().length >= 15) score += 15
     return Math.min(100, score)
   }, [user])
 
@@ -371,19 +372,20 @@ export default function App() {
     setRequests(INITIAL_PAIR_REQUESTS)
     setThreads(INITIAL_THREADS)
     setNotifications(INITIAL_NOTIFICATIONS)
-    setActiveThreadId(INITIAL_THREADS[0].id)
-    setSavedBuddyIds(['b-maya'])
+    setActiveThreadId('')
+    setSavedBuddyIds([])
+    setSelectedScheduleBuddyId('')
     setCompareIds([])
     setBlockedIds([])
     setBlockedNames([])
     setAiFeedbackBoost({})
     setDiscoverHobbyDeepLink(null)
     setActiveTab('discover')
-    setIsLoggedIn(true)
+    setIsLoggedIn(false)
     setProfileMenuOpen(false)
     setResetEpoch((e) => e + 1)
     setUtPath(['Discover'])
-    pushToast('Demo state reset for next participant', 'info')
+    pushToast('Reset to clean fresh state for next student', 'info')
   }
 
   const handleChangeWeights = (next: AIWeights, withFeedback = false) => {
@@ -437,6 +439,17 @@ export default function App() {
       status: 'pending',
     }
     setRequests((prev) => [newReq, ...prev])
+    setNotifications((prev) => [
+      {
+        id: `n-${Date.now()}`,
+        title: `Pair request sent to ${buddy.name}`,
+        detail: `${payload.purpose} · Track or withdraw anytime under Messages`,
+        timestamp: 'Just now',
+        read: false,
+        targetTab: 'messages',
+      },
+      ...prev,
+    ])
     setPairModalBuddy(null)
     recordStep(`PairRequestSent:${buddy.name}`)
     pushToast(`Icebreaker sent to ${buddy.name}. Track or withdraw it under Messages`)
@@ -508,6 +521,8 @@ export default function App() {
     const target = circles.find((c) => c.id === circleId)
     if (!target) return
 
+    const displayName = user.name.trim() || 'You'
+    const displayInitials = user.initials && user.initials !== '?' ? user.initials : 'ME'
     const joining = !target.joined
     setCircles((prev) =>
       prev.map((c) => {
@@ -520,8 +535,8 @@ export default function App() {
             members: [
               ...c.members,
               {
-                name: user.name,
-                initials: user.initials,
+                name: displayName,
+                initials: displayInitials,
                 role: 'Member',
                 avatarBg: '#DBEAFE',
                 avatarFg: '#9A3412',
@@ -533,7 +548,7 @@ export default function App() {
           ...c,
           joined: false,
           attendance: 'none',
-          members: c.members.filter((m) => m.name !== user.name),
+          members: c.members.filter((m) => m.name !== displayName),
         }
       }),
     )
@@ -556,12 +571,13 @@ export default function App() {
               id: `sys-${Date.now()}`,
               sender: 'system',
               senderName: 'BuddyMatch AI',
-              text: `${user.name} joined ${target.name}. Next session: ${target.nextSession} (${target.venue}).`,
+              text: `${displayName} joined ${target.name}. Next session: ${target.nextSession} (${target.venue}).`,
               timestamp: 'Just now',
             },
           ],
         }
         setThreads((prev) => [circleThread, ...prev])
+        setActiveThreadId(circleThread.id)
       }
       recordStep(`JoinedCircle:${target.name}`)
       pushToast(`Joined "${target.name}" — group chat is ready in Messages`)
@@ -1016,7 +1032,7 @@ export default function App() {
 
           <button
             type="button"
-            title={sidebarCollapsed ? `${user.name} (${user.occ})` : undefined}
+            title={sidebarCollapsed ? (user.name ? `${user.name} (${user.occ || 'FSKTM'})` : 'Set up your Buddy Profile') : undefined}
             onClick={() => {
               setScheduleSubTab('profile')
               handleNavigateTab('schedule', 'SidebarProfile')
@@ -1030,12 +1046,16 @@ export default function App() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1">
                   <span className="truncate text-[13.5px] font-bold text-[#1C1917]">
-                    {user.name}
+                    {user.name.trim() || 'Set up your profile'}
                   </span>
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                  {user.verified && (
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                  )}
                 </div>
                 <span className="block truncate text-[12px] text-[#78716C]">
-                  {user.occ} · {user.year}
+                  {user.occ || user.year
+                    ? [user.occ, user.year].filter(Boolean).join(' · ')
+                    : 'Choose hobbies, OCC & slots'}
                 </span>
               </div>
             )}
@@ -1375,7 +1395,7 @@ export default function App() {
                         className="inline-flex h-9 items-center gap-2 rounded-full border border-stone-200/90 bg-white pr-3 pl-1.5 text-[13px] font-bold text-[#1C1917] shadow-2xs transition-all hover:border-orange-300"
                       >
                         <UserAvatarBadge user={user} sizeClass="h-6 w-6 text-[11px]" roundedClass="rounded-full" />
-                        <span className="whitespace-nowrap">{user.name}</span>
+                        <span className="whitespace-nowrap">{user.name.trim() || 'Student'}</span>
                         <ChevronDown className="h-3.5 w-3.5 text-[#78716C]" aria-hidden="true" />
                       </button>
 
@@ -1383,12 +1403,17 @@ export default function App() {
                         <div className="bm-animate-enter absolute right-0 mt-2.5 w-64 overflow-hidden rounded-2xl border border-stone-200 bg-white p-1.5 shadow-2xl">
                           <div className="border-b border-stone-100 px-3.5 py-2.5">
                             <div className="flex items-center gap-1.5 text-[13.5px] font-bold text-[#1C1917]">
-                              <span>{user.name}</span>
-                              <ShieldCheck className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                              <span>{user.name.trim() || 'New Student'}</span>
+                              {user.verified && (
+                                <ShieldCheck className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                              )}
                             </div>
-                            <p className="truncate text-[12px] text-[#78716C]">{user.email}</p>
+                            <p className="truncate text-[12px] text-[#78716C]">
+                              {user.email || 'Unverified student'}
+                            </p>
                             <p className="mt-0.5 text-[11.5px] font-medium text-[#E85D3F]">
-                              {user.year} · {user.program} · {user.occ}
+                              {[user.year, user.program, user.occ].filter(Boolean).join(' · ') ||
+                                'Complete your Buddy Profile'}
                             </p>
                           </div>
 
@@ -1499,6 +1524,10 @@ export default function App() {
                 handleNavigateTab('schedule', 'CardFreeTime')
               }}
               onNavigateTab={(t) => handleNavigateTab(t, 'DashboardShortcut')}
+              onOpenProfileSetup={() => {
+                setScheduleSubTab('profile')
+                handleNavigateTab('schedule', 'HeroProfileSetup')
+              }}
               onToggleJoinCircle={handleToggleJoinCircle}
               onSetAttendance={handleSetAttendance}
               initialHobbyFilter={discoverHobbyDeepLink}
@@ -1611,6 +1640,7 @@ export default function App() {
                 setSafetyThread(thread)
                 recordStep('OpenSafetyModal')
               }}
+              onNavigateTab={(t) => handleNavigateTab(t, 'MessagesEmptyCTA')}
               blockedNames={blockedNames}
             />
           )}

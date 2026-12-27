@@ -108,7 +108,11 @@ export function ScheduleProfileView({
 
   // Honest Real Profile Completion Calculation (NOT tied to active step index!)
   const stepCompletion = {
-    1: draft.name.trim().length >= 2 && Boolean(draft.email.trim()),
+    1:
+      draft.name.trim().length >= 2 &&
+      Boolean(draft.program) &&
+      Boolean(draft.year) &&
+      Boolean(draft.occ),
     2: draft.hobbies.length >= 2 && draft.courses.length >= 1,
     3: Boolean(draft.comfortStyle && draft.modality && draft.residence),
     4: draft.bio.trim().length >= 15,
@@ -231,7 +235,9 @@ export function ScheduleProfileView({
     })
   }, [hoveredSubTab, subTab])
 
-  const selectedBuddy = buddies.find((b) => b.id === selectedBuddyId) ?? buddies[0]
+  const selectedBuddy = selectedBuddyId
+    ? buddies.find((b) => b.id === selectedBuddyId) ?? null
+    : null
 
   const userSlots = new Set(user.availability)
   const peerSlots = new Set(selectedBuddy?.availability ?? [])
@@ -290,12 +296,16 @@ export function ScheduleProfileView({
   }
 
   const handleNextStep = () => {
-    if (wizardStep === 1 && draft.name.trim().length < 2) {
-      setFormError('Please enter your name before moving to the next step.')
+    if (wizardStep === 1 && (draft.name.trim().length < 2 || !draft.program || !draft.year || !draft.occ)) {
+      setFormError('Enter your name and choose your Programme, Year, and OCC before continuing.')
       return
     }
     if (wizardStep === 2 && draft.hobbies.length < 2) {
       setFormError('Pick at least 2 hobbies so BuddyMatch AI can find strong matches for you.')
+      return
+    }
+    if (wizardStep === 3 && (!draft.comfortStyle || !draft.modality || !draft.residence)) {
+      setFormError('Choose your social pace, meetup mode, and residence area before continuing.')
       return
     }
     setFormError('')
@@ -474,10 +484,16 @@ export function ScheduleProfileView({
                   Best Mutual Slot
                 </span>
                 <div className="mt-1 text-[16px] font-extrabold text-[#1C1917]">
-                  {bestMutualSlot ? formatSlotLabel(bestMutualSlot) : 'Toggle a slot to match'}
+                  {!selectedBuddy
+                    ? 'Pick a peer above'
+                    : bestMutualSlot
+                      ? formatSlotLabel(bestMutualSlot)
+                      : 'Toggle a slot to match'}
                 </div>
                 <p className="mt-0.5 text-[12px] text-[#78716C]">
-                  Both you &amp; {selectedBuddy?.name.split(' ')[0]} are free
+                  {selectedBuddy
+                    ? `Both you & ${selectedBuddy.name.split(' ')[0]} are free`
+                    : 'Choose any peer above to overlay their schedule'}
                 </p>
               </div>
               {bestMutualSlot && selectedBuddy && (
@@ -494,7 +510,7 @@ export function ScheduleProfileView({
 
             <div className="bm-panel rounded-2xl p-4">
               <span className="text-[11.5px] font-bold tracking-wide text-[#E85D3F] uppercase">
-                Overlap with {selectedBuddy?.name.split(' ')[0]}
+                {selectedBuddy ? `Overlap with ${selectedBuddy.name.split(' ')[0]}` : 'Peer Overlap'}
               </span>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-[22px] font-extrabold tabular-nums text-[#1C1917]">
@@ -505,7 +521,9 @@ export function ScheduleProfileView({
                 </span>
               </div>
               <p className="mt-0.5 text-[12px] text-[#78716C]">
-                Click any teal card below to send a 1-tap meetup proposal
+                {selectedBuddy
+                  ? 'Click any teal card below to send a 1-tap meetup proposal'
+                  : 'Select a peer above to see overlapping free hours'}
               </p>
             </div>
 
@@ -551,7 +569,9 @@ export function ScheduleProfileView({
                     className="h-3.5 w-3.5 rounded-md border border-dashed border-amber-400 bg-amber-50"
                     aria-hidden="true"
                   />
-                  {selectedBuddy?.name.split(' ')[0]} Free (Tap to Join)
+                  {selectedBuddy
+                    ? `${selectedBuddy.name.split(' ')[0]} Free (Tap to Join)`
+                    : 'Peer Free (Pick a peer above)'}
                 </span>
               </div>
               <span className="text-[12px] font-semibold text-[#78716C]">
@@ -902,8 +922,9 @@ export function ScheduleProfileView({
                       id="prof-name"
                       type="text"
                       value={draft.name}
+                      placeholder="Enter your full name (e.g. Aiman Hakim)"
                       onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                      className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[14.5px] text-[#1C1917] focus:border-[#E85D3F] focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[14.5px] text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#E85D3F] focus:outline-none"
                     />
                   </div>
 
@@ -920,6 +941,7 @@ export function ScheduleProfileView({
                       onChange={(e) => setDraft({ ...draft, country: e.target.value })}
                       className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[14.5px] text-[#1C1917] focus:border-[#E85D3F] focus:outline-none"
                     >
+                      <option value="">Choose home country...</option>
                       {ALL_COUNTRIES.map((c) => (
                         <option key={c} value={c}>
                           {c}
@@ -938,9 +960,10 @@ export function ScheduleProfileView({
                     <select
                       id="prof-program"
                       value={draft.program}
-                      onChange={(e) => setDraft({ ...draft, program: e.target.value as Program })}
+                      onChange={(e) => setDraft({ ...draft, program: e.target.value as Program | '' })}
                       className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[14.5px] text-[#1C1917] focus:border-[#E85D3F] focus:outline-none"
                     >
+                      <option value="">Choose FSKTM programme...</option>
                       <option value="Software Engineering">Software Engineering</option>
                       <option value="Artificial Intelligence">Artificial Intelligence</option>
                       <option value="Computer Systems & Network">Computer Systems &amp; Network</option>
@@ -961,10 +984,11 @@ export function ScheduleProfileView({
                         id="prof-year"
                         value={draft.year}
                         onChange={(e) =>
-                          setDraft({ ...draft, year: e.target.value as YearOfStudy })
+                          setDraft({ ...draft, year: e.target.value as YearOfStudy | '' })
                         }
                         className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-[14.5px] text-[#1C1917] focus:border-[#E85D3F] focus:outline-none"
                       >
+                        <option value="">Select year...</option>
                         <option value="Year 1">Year 1</option>
                         <option value="Year 2">Year 2</option>
                         <option value="Year 3">Year 3</option>
@@ -982,9 +1006,10 @@ export function ScheduleProfileView({
                       <select
                         id="prof-occ"
                         value={draft.occ}
-                        onChange={(e) => setDraft({ ...draft, occ: e.target.value as OCC })}
+                        onChange={(e) => setDraft({ ...draft, occ: e.target.value as OCC | '' })}
                         className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-[14.5px] text-[#1C1917] focus:border-[#E85D3F] focus:outline-none"
                       >
+                        <option value="">Select OCC...</option>
                         <option value="OCC 1">OCC 1</option>
                         <option value="OCC 2">OCC 2</option>
                         <option value="OCC 3">OCC 3</option>
@@ -997,14 +1022,16 @@ export function ScheduleProfileView({
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-teal-200/80 bg-teal-50/70 px-4 py-3 text-[13px]">
                   <span className="inline-flex items-center gap-2 font-semibold text-[#0F766E]">
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    Verified UM Siswamail: {draft.email}
+                    {draft.verified && draft.email
+                      ? `Verified UM Siswamail: ${draft.email}`
+                      : 'Verify your @siswa.um.edu.my email for a Verified Student badge'}
                   </span>
                   <button
                     type="button"
                     onClick={onOpenSiswamailModal}
                     className="font-bold text-[#0F766E] underline-offset-2 hover:underline"
                   >
-                    Switch / Verify
+                    {draft.verified ? 'Switch / Verify' : 'Verify Now'}
                   </button>
                 </div>
               </div>
@@ -1176,6 +1203,7 @@ export function ScheduleProfileView({
                       onChange={(e) => setDraft({ ...draft, residence: e.target.value })}
                       className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[14px] text-[#1C1917] focus:border-[#E85D3F] focus:outline-none"
                     >
+                      <option value="">Choose college or off-campus area...</option>
                       {ALL_RESIDENCES.map((r) => (
                         <option key={r} value={r}>
                           {r}
@@ -1356,13 +1384,15 @@ export function ScheduleProfileView({
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <h3 className="truncate text-[16px] font-extrabold text-[#1C1917]">
-                      {draft.name || 'Your Name'}
+                      {draft.name.trim() || 'Your Name'}
                     </h3>
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                    {draft.verified && (
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                    )}
                   </div>
                   <p className="truncate text-[12.5px] font-medium text-[#57534E]">
-                    {draft.year} · {draft.program} ·{' '}
-                    <strong className="text-[#1C1917]">{draft.occ}</strong>
+                    {[draft.year, draft.program, draft.occ].filter(Boolean).join(' · ') ||
+                      'Select your year, programme & OCC'}
                   </p>
                 </div>
               </div>
@@ -1371,15 +1401,19 @@ export function ScheduleProfileView({
                 <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#57534E]">
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-[#E85D3F]" aria-hidden="true" />
-                    {draft.residence}
+                    {draft.residence || 'Residence not selected'}
                   </span>
-                  <span className="rounded-full bg-orange-50 px-2 py-0.5 font-semibold text-[#C2410C]">
-                    {draft.modality}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 font-semibold text-[#44403C]">
-                    <Users className="h-3 w-3" aria-hidden="true" />
-                    {draft.comfortStyle}
-                  </span>
+                  {draft.modality && (
+                    <span className="rounded-full bg-orange-50 px-2 py-0.5 font-semibold text-[#C2410C]">
+                      {draft.modality}
+                    </span>
+                  )}
+                  {draft.comfortStyle && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 font-semibold text-[#44403C]">
+                      <Users className="h-3 w-3" aria-hidden="true" />
+                      {draft.comfortStyle}
+                    </span>
+                  )}
                 </div>
 
                 <p className="rounded-2xl bg-[#FAF4EC] p-3 text-[13px] leading-relaxed text-[#44403C]">

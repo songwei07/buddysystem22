@@ -217,17 +217,13 @@ export function PairUpModal({
   }) => void
 }) {
   const aiPrompts = generateIcebreakers(user, buddy, breakdown)
-  const [purpose, setPurpose] = useState(
-    breakdown.sharedCourses[0]
-      ? `${breakdown.sharedCourses[0].split(' ')[0]} Study Buddy`
-      : 'Campus Interest Buddy',
-  )
-  const [icebreaker, setIcebreaker] = useState(aiPrompts[0])
-  const [selectedSlot, setSelectedSlot] = useState<string>(breakdown.mutualSlots[0] ?? '')
+  const [purpose, setPurpose] = useState('')
+  const [icebreaker, setIcebreaker] = useState('')
+  const [selectedSlot, setSelectedSlot] = useState<string>('')
   const [venue, setVenue] = useState(
     buddy.modality === 'Online' ? 'Discord / MS Teams' : 'FSKTM Block A Study Area',
   )
-  const [anonymousMode, setAnonymousMode] = useState(user.anonymousIntro && buddy.anonymousFriendly)
+  const [anonymousMode, setAnonymousMode] = useState(false)
 
   return (
     <ModalShell
@@ -245,7 +241,7 @@ export function PairUpModal({
           </button>
           <button
             type="button"
-            disabled={!icebreaker.trim()}
+            disabled={!purpose || !icebreaker.trim()}
             onClick={() =>
               onConfirm({
                 purpose,
@@ -272,6 +268,7 @@ export function PairUpModal({
               onChange={(e) => setPurpose(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-[#FAF4EC] px-3.5 py-2.5 text-[15px] text-[#1C1917]"
             >
+              <option value="">Choose pairing goal...</option>
               <option value="WIA2010 Study Buddy">WIA2010 Study Buddy</option>
               <option value="Assignment Group Partner">Assignment Group Partner</option>
               <option value="Campus Interest Buddy">Campus Interest Buddy</option>
@@ -471,12 +468,13 @@ export function CreateCircleModal({
   onClose: () => void
   onCreate: (circle: StudyCircle) => void
 }) {
+  const initialModality: Modality = user.modality || 'Hybrid'
   const [name, setName] = useState('')
   const [course, setCourse] = useState(user.courses[0] ?? ALL_COURSES[0])
-  const [occ, setOcc] = useState<OCC | 'Cross-OCC'>(user.occ)
+  const [occ, setOcc] = useState<OCC | 'Cross-OCC'>(user.occ || 'OCC 2')
   const [goal, setGoal] = useState<StudyCircle['goal']>('Assignment Group')
-  const [modality, setModality] = useState<Modality>(user.modality)
-  const [venue, setVenue] = useState(VENUE_PRESETS[user.modality][0])
+  const [modality, setModality] = useState<Modality>(initialModality)
+  const [venue, setVenue] = useState(VENUE_PRESETS[initialModality][0])
   const [sessionDate, setSessionDate] = useState(() => getNextDateForWeekday('Thu'))
   const [sessionTime, setSessionTime] = useState('16:00')
   const [maxMembers, setMaxMembers] = useState(4)
@@ -504,8 +502,8 @@ export function CreateCircleModal({
       description: description.trim(),
       members: [
         {
-          name: user.name,
-          initials: user.initials,
+          name: user.name.trim() || 'You',
+          initials: user.initials && user.initials !== '?' ? user.initials : 'ME',
           role: 'Circle Lead',
           avatarBg: '#FED7AA',
           avatarFg: '#9A3412',

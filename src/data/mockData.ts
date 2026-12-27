@@ -65,37 +65,25 @@ export const DEFAULT_WEIGHTS: AIWeights = {
 
 export const INITIAL_USER_PROFILE: UserProfile = {
   id: 'me',
-  name: 'Amirul Haziq',
-  initials: 'AH',
-  email: '26041822@siswa.um.edu.my',
-  verified: true,
-  country: 'Malaysia',
-  program: 'Software Engineering',
-  year: 'Year 2',
-  occ: 'OCC 2',
-  residence: 'Off-Campus · Vista Angkasa',
-  offCampus: true,
-  modality: 'Hybrid',
-  comfortStyle: 'Small Circle (3-4)',
-  anonymousIntro: true,
+  name: '',
+  initials: '?',
+  email: '',
+  verified: false,
+  country: '',
+  program: '',
+  year: '',
+  occ: '',
+  residence: '',
+  offCampus: false,
+  modality: '',
+  comfortStyle: '',
+  anonymousIntro: false,
   visibility: 'Verified FSKTM Only',
-  courses: ['WIA2010 (HCI)', 'WIA2005 (Algorithm Design)', 'WIA2001 (Database)'],
-  hobbies: ['Coding', 'Badminton', 'Cafe Study', 'Gaming'],
-  studyGoals: ['Assignment Group', 'Exam Revision', 'Casual Hangouts'],
-  bio: 'Year 2 SE student living at Vista Angkasa. Usually quieter at first — looking for a reliable WIA2010 study circle and weekend badminton or cafe study buddies.',
-  availability: [
-    'Mon-late_pm',
-    'Mon-evening',
-    'Tue-late_pm',
-    'Tue-night',
-    'Wed-early_pm',
-    'Wed-late_pm',
-    'Thu-evening',
-    'Fri-late_pm',
-    'Sat-morning',
-    'Sat-early_pm',
-    'Sun-late_pm',
-  ],
+  courses: [],
+  hobbies: [],
+  studyGoals: [],
+  bio: '',
+  availability: [],
 }
 
 export const INITIAL_BUDDIES: BuddyCandidate[] = [
@@ -337,11 +325,11 @@ export const INITIAL_STUDY_CIRCLES: StudyCircle[] = [
       'Cross-OCC buddy circle solving dynamic programming and graph tutorial sheets together. Built for steady accountability without big crowds.',
     members: [
       { name: 'Danish Hakimi', initials: 'DH', role: 'Circle Lead', avatarBg: '#F9ECE2', avatarFg: '#8C4310' },
-      { name: 'Amirul Haziq', initials: 'AH', role: 'Member', avatarBg: '#E6E0D4', avatarFg: '#1E1D1B' },
+      { name: 'Maya Tan', initials: 'MT', role: 'Algo Prep', avatarBg: '#E6F0EA', avatarFg: '#21543D' },
     ],
     maxMembers: 4,
-    joined: true,
-    attendance: 'going',
+    joined: false,
+    attendance: 'none',
     completedSessions: 4,
     scheduleSlots: ['Tue-night', 'Thu-evening', 'Sat-early_pm'],
     nextSession: 'Thu · 7:00 PM at Central Library',
@@ -471,111 +459,8 @@ export const INITIAL_ACTIVITIES: ActivitySuggestion[] = [
   },
 ]
 
-export const INITIAL_PAIR_REQUESTS: PairRequest[] = [
-  {
-    id: 'req-priya-in',
-    direction: 'incoming',
-    buddyId: 'b-priya',
-    buddyName: 'Priya Nair',
-    buddyInitials: 'PN',
-    buddyMeta: 'Year 2 Data Science · OCC 2 · KK12 · India',
-    purpose: 'WIA2010 & Database Study Pair',
-    icebreaker:
-      'Hi Amirul — saw we both have WIA2010 in OCC 2 and prefer smaller study groups. Want to compare notes before Tuesday’s quiz?',
-    proposedSlot: 'Wed-early_pm',
-    proposedVenue: 'FSKTM Block A Study Lounge',
-    anonymousMode: false,
-    timestamp: '25 mins ago',
-    status: 'pending',
-  },
-]
+export const INITIAL_PAIR_REQUESTS: PairRequest[] = []
 
-export const INITIAL_THREADS: ChatThread[] = [
-  {
-    id: 'th-danish',
-    kind: 'buddy',
-    targetId: 'b-danish',
-    title: 'Danish Hakimi',
-    subtitle: 'Year 2 AI · OCC 3 · Indonesia',
-    initials: 'DH',
-    avatarBg: '#F9ECE2',
-    avatarFg: '#8C4310',
-    verified: true,
-    unread: 1,
-    messages: [
-      {
-        id: 'm1',
-        sender: 'system',
-        senderName: 'BuddyMatch AI',
-        text: 'Paired via Cross-OCC & Shared Hobbies (Badminton, Coding). Both free Sat Morning & Thu Evening.',
-        timestamp: 'Yesterday, 6:10 PM',
-      },
-      {
-        id: 'm2',
-        sender: 'peer',
-        senderName: 'Danish Hakimi',
-        text: 'Halo Amirul, Sabtu pagi nanti mau main badminton di UM Sports Centre habis review tutorial Algo bareng?',
-        translatedText:
-          'Hi Amirul, want to play badminton at UM Sports Centre this Saturday morning after reviewing the Algo tutorial together?',
-        sourceLang: 'ID / BM',
-        timestamp: 'Yesterday, 6:14 PM',
-        isIcebreaker: true,
-      },
-    ],
-  },
-  {
-    id: 'th-algo-circle',
-    kind: 'circle',
-    targetId: 'sc-algo-sprint',
-    title: 'Algo Design Lab & Practice Squad',
-    subtitle: '2/4 members · WIA2005 · Cross-OCC',
-    initials: 'AD',
-    avatarBg: '#E6F0EA',
-    avatarFg: '#21543D',
-    unread: 0,
-    messages: [
-      {
-        id: 'm3',
-        sender: 'system',
-        senderName: 'BuddyMatch AI',
-        text: 'Study Circle active (4 sessions completed). Mutual best slot: Thu Evening (6 PM – 9 PM).',
-        timestamp: '2 days ago',
-      },
-      {
-        id: 'm4',
-        sender: 'peer',
-        senderName: 'Danish Hakimi',
-        text: 'Booked a quiet table at Central Library Level 3 for Thursday 7 PM. Feel free to bring past year questions.',
-        timestamp: 'Yesterday, 9:05 PM',
-      },
-    ],
-  },
-]
+export const INITIAL_THREADS: ChatThread[] = []
 
-export const INITIAL_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: 'n-1',
-    title: 'New WIA2010 pair request from Priya Nair',
-    detail: '91% AI match · Suggested Wed Early PM at Block A Lounge',
-    timestamp: '25m ago',
-    read: false,
-    targetTab: 'messages',
-  },
-  {
-    id: 'n-2',
-    title: 'Danish Hakimi sent an icebreaker message',
-    detail: 'Badminton + Algo tutorial sync on Saturday morning',
-    timestamp: 'Yesterday',
-    read: false,
-    targetTab: 'messages',
-    targetThreadId: 'th-danish',
-  },
-  {
-    id: 'n-3',
-    title: 'WIA2010 Usability & Midterm Circle has 1 spot left',
-    detail: 'Matches your OCC 2 and 3 overlapping free slots',
-    timestamp: '2 days ago',
-    read: true,
-    targetTab: 'study_groups',
-  },
-]
+export const INITIAL_NOTIFICATIONS: AppNotification[] = []
