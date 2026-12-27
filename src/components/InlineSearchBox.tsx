@@ -57,9 +57,19 @@ export function InlineSearchBox({
         setOpen(false)
       }
     }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        resolvedInputRef.current?.blur()
+      }
+    }
     document.addEventListener('mousedown', onMouseDown)
-    return () => document.removeEventListener('mousedown', onMouseDown)
-  }, [open])
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open, resolvedInputRef])
 
   const allItems = useMemo<SearchResultItem[]>(() => {
     const peerItems: SearchResultItem[] = buddies.map((b) => ({

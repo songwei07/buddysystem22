@@ -107,6 +107,15 @@ export function DiscoverView({
   )
 
   useEffect(() => {
+    if (!whyModalId) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setWhyModalId(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [whyModalId])
+
+  useEffect(() => {
     if (initialHobbyFilter) {
       setHobbyFilter(initialHobbyFilter)
       setFiltersOpen(true)

@@ -53,7 +53,7 @@ export function NotificationsPopover({
   }
 
   return (
-    <div className="bm-animate-enter absolute right-0 z-50 mt-2.5 w-[min(92vw,390px)] overflow-hidden rounded-3xl border border-stone-200/95 bg-white shadow-[0_22px_50px_-16px_rgba(92,45,18,0.28)]">
+    <div className="bm-animate-enter fixed inset-x-3 top-[68px] z-50 overflow-hidden rounded-3xl border border-stone-200/95 bg-white shadow-[0_22px_50px_-16px_rgba(92,45,18,0.28)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2.5 sm:w-[390px]">
       {/* Header + Filter Pills */}
       <div className="border-b border-stone-100 bg-[#FAF4EC]/75 px-4 pt-4 pb-3">
         <div className="flex items-center justify-between gap-2">
